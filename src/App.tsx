@@ -34,10 +34,10 @@ import type {
   StoreConfig,
   VegetableItem,
 } from './types/store';
-import { formatWeight, resolveCartLines } from './utils/whatsapp';
+import { formatWeight, getPacksForMode, resolveCartLines } from './utils/whatsapp';
 
 const STORAGE_KEY = 'harvestlink_whatsapp_cart_v1';
-const CATALOG_STORAGE_KEY = 'geeta_harvestlink_catalog_v1';
+const CATALOG_STORAGE_KEY = 'luckybasket_catalog_v2';
 const STORE_SETTINGS_KEY = 'luckybasket_store_settings_v1';
 const LAST_ORDER_KEY = 'luckybasket_last_order_v1';
 const ORDER_HISTORY_KEY = 'luckybasket_order_history_v1';
@@ -63,6 +63,8 @@ export function App() {
   const [selectedCategory, setSelectedCategory] = useState<CategoryId>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [inStockOnly, setInStockOnly] = useState(false);
+  const [organicOnly, setOrganicOnly] = useState(false);
+  const [sortBy, setSortBy] = useState<'default' | 'price-low' | 'price-high' | 'discount'>('default');
   const [viewType, setViewType] = useState<'grid' | 'table'>('grid');
   const [countdown, setCountdown] = useState(getCutoffCountdown);
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -212,18 +214,34 @@ export function App() {
 
   const filteredVegetables = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return vegetables.filter((veg) => {
+    const list = vegetables.filter((veg) => {
       const matchesCat =
         selectedCategory === 'all' || veg.category === selectedCategory;
       const matchesStock = !inStockOnly || veg.inStock;
+      const matchesOrganic = !organicOnly || veg.grade === 'Organic';
       const matchesSearch =
         !q ||
         veg.name.toLowerCase().includes(q) ||
         (veg.localName && veg.localName.toLowerCase().includes(q)) ||
         veg.origin.toLowerCase().includes(q);
-      return matchesCat && matchesStock && matchesSearch;
+      return matchesCat && matchesStock && matchesOrganic && matchesSearch;
     });
-  }, [vegetables, selectedCategory, inStockOnly, searchQuery]);
+
+    if (sortBy === 'default') return list;
+
+    return [...list].sort((a, b) => {
+      const packA = getPacksForMode(a, mode)[0];
+      const packB = getPacksForMode(b, mode)[0];
+      if (!packA || !packB) return 0;
+      const rateA = packA.price / packA.weightKg;
+      const rateB = packB.price / packB.weightKg;
+      if (sortBy === 'price-low') return rateA - rateB;
+      if (sortBy === 'price-high') return rateB - rateA;
+      const discA = packA.mrp ? (packA.mrp - packA.price) / packA.mrp : 0;
+      const discB = packB.mrp ? (packB.mrp - packB.price) / packB.mrp : 0;
+      return discB - discA;
+    });
+  }, [vegetables, selectedCategory, inStockOnly, organicOnly, searchQuery, sortBy, mode]);
 
   const getQuantity = (productId: string, packId: string) => {
     const found = cart.find(
@@ -577,11 +595,37 @@ export function App() {
                 className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                   inStockOnly
                     ? 'border-[#1B6B3A] bg-emerald-50 text-[#1B6B3A]'
-                    : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
                 }`}
               >
                 {inStockOnly ? `✓ ${t.inStockOnly}` : t.inStockOnly}
               </button>
+
+              <button
+                type="button"
+                onClick={() => setOrganicOnly((v) => !v)}
+                className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                  organicOnly
+                    ? 'border-emerald-600 bg-emerald-600 text-white'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+                }`}
+              >
+                {organicOnly ? `✓ ${t.organicOnly}` : `🌿 ${t.organicOnly}`}
+              </button>
+
+              <select
+                value={sortBy}
+                onChange={(e) =>
+                  setSortBy(e.target.value as 'default' | 'price-low' | 'price-high' | 'discount')
+                }
+                aria-label="Sort vegetables"
+                className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:border-[#1B6B3A] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              >
+                <option value="default">{t.sortRecommended}</option>
+                <option value="price-low">{t.sortPriceLow}</option>
+                <option value="price-high">{t.sortPriceHigh}</option>
+                <option value="discount">{t.sortDiscount}</option>
+              </select>
 
               {/* Card Grid vs Quick Rate Board Toggle */}
               <div className="flex items-center rounded-xl border border-slate-200 bg-white p-0.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900">
@@ -618,36 +662,53 @@ export function App() {
             </div>
           </div>
 
-          {/* Animated Category Pills */}
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {CATEGORIES.map((cat) => {
-              const active = selectedCategory === cat.id;
-              return (
-                <motion.button
-                  key={cat.id}
-                  type="button"
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => setSelectedCategory(cat.id)}
-                  className={`relative flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
-                    active
-                      ? 'border-transparent text-white'
-                      : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="category-pill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className={`absolute inset-0 rounded-full shadow-xs ${
-                        mode === 'wholesale' ? 'bg-[#D97706]' : 'bg-[#1B6B3A]'
+          {/* BigBasket-Style Visual "Shop by Category" Photo Strip */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {t.shopByCategory}
+              </h3>
+            </div>
+            <div className="flex gap-2.5 overflow-x-auto pb-1.5">
+              {CATEGORIES.map((cat) => {
+                const active = selectedCategory === cat.id;
+                return (
+                  <motion.button
+                    key={cat.id}
+                    type="button"
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => setSelectedCategory(cat.id)}
+                    className={`group relative flex w-24 shrink-0 flex-col items-center rounded-2xl border p-2 text-center transition sm:w-28 ${
+                      active
+                        ? mode === 'wholesale'
+                          ? 'border-[#D97706] bg-amber-50/90 shadow-sm dark:border-amber-500 dark:bg-amber-950/40'
+                          : 'border-[#1B6B3A] bg-emerald-50/90 shadow-sm dark:border-emerald-500 dark:bg-emerald-950/40'
+                        : 'border-slate-200/90 bg-white hover:border-emerald-300 dark:border-slate-800 dark:bg-slate-900'
+                    }`}
+                  >
+                    <div className="mb-1.5 h-12 w-12 overflow-hidden rounded-xl bg-slate-100 sm:h-14 sm:w-14 dark:bg-slate-800">
+                      <img
+                        src={cat.image}
+                        alt={t.categories[cat.id] ?? cat.label}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+                      />
+                    </div>
+                    <span
+                      className={`line-clamp-2 text-[11px] font-bold leading-tight ${
+                        active
+                          ? mode === 'wholesale'
+                            ? 'text-amber-900 dark:text-amber-300'
+                            : 'text-[#1B6B3A] dark:text-emerald-300'
+                          : 'text-slate-700 dark:text-slate-300'
                       }`}
-                    />
-                  )}
-                  <span className="relative z-10">{cat.emoji}</span>
-                  <span className="relative z-10">{t.categories[cat.id] ?? cat.label}</span>
-                </motion.button>
-              );
-            })}
+                    >
+                      {t.categories[cat.id] ?? cat.label}
+                    </span>
+                  </motion.button>
+                );
+              })}
+            </div>
           </div>
         </motion.section>
 

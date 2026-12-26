@@ -40,6 +40,10 @@ export function VegetableCard({
 
   const qty = getQuantity(product.id, activePack.id);
   const ratePerKg = Math.round(activePack.price / activePack.weightKg);
+  const discountPct =
+    activePack.mrp && activePack.mrp > activePack.price
+      ? Math.round(((activePack.mrp - activePack.price) / activePack.mrp) * 100)
+      : 0;
 
   return (
     <motion.article
@@ -81,6 +85,11 @@ export function VegetableCard({
           >
             {product.grade}
           </span>
+          {discountPct > 0 && product.inStock && (
+            <span className="absolute bottom-2 left-2 rounded-md bg-rose-600 px-1.5 py-0.5 text-[10px] font-extrabold text-white shadow-xs sm:bottom-2.5 sm:left-2.5 sm:px-2">
+              {discountPct}% {t.offLabel}
+            </span>
+          )}
           <AnimatePresence>
             {qty > 0 && product.inStock && (
               <motion.span
@@ -172,6 +181,12 @@ export function VegetableCard({
             {STORE_CONFIG.currencySymbol}
             {activePack.price.toLocaleString('en-IN')}
           </span>
+          {activePack.mrp && activePack.mrp > activePack.price && (
+            <span className="ml-1 text-[10px] text-slate-400 line-through tabular-nums sm:text-xs">
+              {STORE_CONFIG.currencySymbol}
+              {activePack.mrp.toLocaleString('en-IN')}
+            </span>
+          )}
           <span className="ml-1 text-[10px] text-slate-500 sm:text-xs dark:text-slate-400">
             / {activePack.label}
           </span>

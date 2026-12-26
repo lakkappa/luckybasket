@@ -6,7 +6,9 @@ export type CategoryId =
   | 'leafy'
   | 'root'
   | 'gourds'
+  | 'crucifers'
   | 'exotic'
+  | 'herbs'
   | 'combos';
 
 export interface PackOption {
@@ -14,6 +16,7 @@ export interface PackOption {
   label: string;
   weightKg: number;
   price: number;
+  mrp?: number;
 }
 
 export interface VegetableItem {

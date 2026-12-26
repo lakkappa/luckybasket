@@ -20,6 +20,15 @@ export const VEG_NAME_TRANSLATIONS: Record<string, { hi: string; kn: string }> =
   'bottle-gourd': { hi: 'लौकी', kn: 'ಸೋರೆಕಾಯಿ' },
   'french-beans': { hi: 'फ्रेंच बीन्स', kn: 'ಹುರುಳಿಕಾಯಿ' },
   'family-basket': { hi: 'साप्ताहिक सब्जी बॉक्स', kn: 'ವಾರದ ಕುಟುಂಬ ತರಕಾರಿ ಬಾಕ್ಸ್' },
+  broccoli: { hi: 'ताजा ब्रोकली', kn: 'ತಾಜಾ ಬ್ರೊಕೋಲಿ' },
+  capsicum: { hi: 'रंगीन शिमला मिर्च', kn: 'ಬಣ್ಣದ ದೊಡ್ಡ ಮೆಣಸಿನಕಾಯಿ' },
+  beetroot: { hi: 'ताजा चुकंदर', kn: 'ತಾಜಾ ಬೀಟ್‌ರೂಟ್' },
+  karela: { hi: 'ताजा करेला', kn: 'ತಾಜಾ ಹಾಗಲಕಾಯಿ' },
+  brinjal: { hi: 'ताजा बैंगन', kn: 'ತಾಜಾ ಬದನೆಕಾಯಿ' },
+  peas: { hi: 'हरी मटर', kn: 'ಹಸಿರು ಬಟಾಣಿ' },
+  ginger: { hi: 'ताजा अदरक', kn: 'ತಾಜಾ ಶುಂಠಿ' },
+  lemon: { hi: 'ताजा नींबू', kn: 'ತಾಜಾ ನಿಂಬೆಹಣ್ಣು' },
+  mint: { hi: 'ताजा पुदीना', kn: 'ತಾಜಾ ಪುದೀನ' },
 };
 
 export interface Translations {
@@ -49,6 +58,13 @@ export interface Translations {
   step3Title: string;
   step3Desc: string;
   searchPlaceholder: string;
+  shopByCategory: string;
+  organicOnly: string;
+  sortRecommended: string;
+  sortPriceLow: string;
+  sortPriceHigh: string;
+  sortDiscount: string;
+  offLabel: string;
   repeatLastOrder: string;
   inStockOnly: string;
   cardsView: string;
@@ -161,7 +177,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     step2Desc: 'Tap + Add on any item and adjust pack sizes.',
     step3Title: 'Send Order on WhatsApp',
     step3Desc: 'Instant formatted bill sent straight to our order desk.',
-    searchPlaceholder: 'Search tomato, onion, palak, farm...',
+    searchPlaceholder: 'Search tomato, onion, bhindi, broccoli...',
+    shopByCategory: 'Shop by Category',
+    organicOnly: 'Organic',
+    sortRecommended: 'Sort: Featured',
+    sortPriceLow: 'Price: Low to High',
+    sortPriceHigh: 'Price: High to Low',
+    sortDiscount: 'Best Discount',
+    offLabel: 'OFF',
     repeatLastOrder: 'Repeat Last Order',
     inStockOnly: 'In Stock Only',
     cardsView: 'Cards',
@@ -174,8 +197,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       daily: 'Daily Essentials',
       leafy: 'Leafy Greens',
       root: 'Roots & Bulbs',
-      gourds: 'Gourds & Beans',
-      exotic: 'Herbs & Chillies',
+      gourds: 'Beans, Gourds & Okra',
+      crucifers: 'Cauliflower & Peas',
+      exotic: 'Exotic & Salad',
+      herbs: 'Herbs, Chilli & Lemon',
       combos: 'Value Baskets',
     },
     selectPack: 'Select Pack',
@@ -315,7 +340,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     step2Desc: '+ Add पर टैप करें और पैक का साइज चुनें।',
     step3Title: 'व्हाट्सएप पर ऑर्डर भेजें',
     step3Desc: 'तुरंत तैयार बिल सीधे हमारे ऑर्डर डेस्क पर जाता है।',
-    searchPlaceholder: 'टमाटर, प्याज, पालक, खेत खोजें...',
+    searchPlaceholder: 'टमाटर, प्याज, भिंडी, ब्रोकली खोजें...',
+    shopByCategory: 'श्रेणी के अनुसार खरीदें',
+    organicOnly: 'ऑर्गेनिक',
+    sortRecommended: 'क्रम: प्रमुख',
+    sortPriceLow: 'कीमत: कम से ज्यादा',
+    sortPriceHigh: 'कीमत: ज्यादा से कम',
+    sortDiscount: 'सबसे ज्यादा छूट',
+    offLabel: 'छूट',
     repeatLastOrder: 'पिछला ऑर्डर दोहराएं',
     inStockOnly: 'केवल उपलब्ध',
     cardsView: 'कार्ड्स',
@@ -328,8 +360,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       daily: 'दैनिक ज़रूरतें',
       leafy: 'हरी पत्तेदार',
       root: 'जड़ और प्याज-आलू',
-      gourds: 'लौकी और फलियां',
-      exotic: 'धनिया और मिर्च',
+      gourds: 'लौकी, भिंडी और फलियां',
+      crucifers: 'गोभी और हरी मटर',
+      exotic: 'एग्जॉटिक और सलाद',
+      herbs: 'धनिया, मिर्च और नींबू',
       combos: 'बचत बास्केट',
     },
     selectPack: 'पैक चुनें',
@@ -469,7 +503,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     step2Desc: '+ Add ಒತ್ತಿರಿ ಮತ್ತು ಪ್ಯಾಕ್ ಅಳತೆಯನ್ನು ಬದಲಾಯಿಸಿ.',
     step3Title: 'ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಆರ್ಡರ್ ಕಳುಹಿಸಿ',
     step3Desc: 'ತಕ್ಷಣದ ಬಿಲ್ ನೇರವಾಗಿ ನಮ್ಮ ಆರ್ಡರ್ ಡೆಸ್ಕ್‌ಗೆ ಬರುತ್ತದೆ.',
-    searchPlaceholder: 'ಟೊಮೆಟೊ, ಈರುಳ್ಳಿ, ಪಾಲಕ್ ಹುಡುಕಿ...',
+    searchPlaceholder: 'ಟೊಮೆಟೊ, ಈರುಳ್ಳಿ, ಬೆಂಡೆಕಾಯಿ ಹುಡುಕಿ...',
+    shopByCategory: 'ವರ್ಗದ ಪ್ರಕಾರ ಖರೀದಿಸಿ',
+    organicOnly: 'ಸಾವಯವ',
+    sortRecommended: 'ವಿಂಗಡಿಸಿ: ಪ್ರಮುಖ',
+    sortPriceLow: 'ಬೆಲೆ: ಕಡಿಮೆಯಿಂದ ಹೆಚ್ಚು',
+    sortPriceHigh: 'ಬೆಲೆ: ಹೆಚ್ಚಿನಿಂದ ಕಡಿಮೆ',
+    sortDiscount: 'ಹೆಚ್ಚಿನ ರಿಯಾಯಿತಿ',
+    offLabel: 'ರಿಯಾಯಿತಿ',
     repeatLastOrder: 'ಹಿಂದಿನ ಆರ್ಡರ್ ಮರುಕಳಿಸಿ',
     inStockOnly: 'ಲಭ್ಯವಿರುವವು ಮಾತ್ರ',
     cardsView: 'ಕಾರ್ಡ್‌ಗಳು',
@@ -482,8 +523,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       daily: 'ದೈನಂದಿನ ಅಗತ್ಯಗಳು',
       leafy: 'ಸೊಪ್ಪುಗಳು',
       root: 'ಗೆಡ್ಡೆ ಮತ್ತು ಈರುಳ್ಳಿ',
-      gourds: 'ಸೋರೆಕಾಯಿ ಮತ್ತು ಬೀನ್ಸ್',
-      exotic: 'ಕೊತ್ತಂಬರಿ ಮತ್ತು ಮೆಣಸಿನಕಾಯಿ',
+      gourds: 'ಬೀನ್ಸ್, ಸೋರೆಕಾಯಿ ಮತ್ತು ಬೆಂಡೆ',
+      crucifers: 'ಹೂಕೋಸು ಮತ್ತು ಬಟಾಣಿ',
+      exotic: 'ಎಕ್ಸಾಟಿಕ್ ಮತ್ತು ಸಲಾಡ್',
+      herbs: 'ಮೆಣಸಿನಕಾಯಿ, ಶುಂಠಿ, ನಿಂಬೆ',
       combos: 'ಉಳಿತಾಯ ಬಾಸ್ಕೆಟ್',
     },
     selectPack: 'ಪ್ಯಾಕ್ ಆಯ್ಕೆಮಾಡಿ',
