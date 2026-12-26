@@ -37,7 +37,7 @@ import type {
 import type { StoreConfig } from '../../types/store';
 import { getWhatsAppUrl } from '../../utils/whatsapp';
 
-const AGRI_STORAGE_KEY = 'luckybasket_agri_data_v1';
+const AGRI_STORAGE_KEY = 'luckybasket_agri_data_v2';
 
 interface SmartAgricultureSuiteProps {
   storeConfig: StoreConfig;
