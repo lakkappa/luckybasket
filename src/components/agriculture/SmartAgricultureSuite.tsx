@@ -47,6 +47,39 @@ function getOneYearLater(dateStr: string): string {
   return base.toISOString().slice(0, 10);
 }
 
+function getStageMeta(stage: CropRecord['stage']): {
+  badge: string;
+  barColor: string;
+  progress: number;
+} {
+  switch (stage) {
+    case 'Sowing':
+      return { badge: 'bg-sky-100 text-sky-900 dark:bg-sky-950/60 dark:text-sky-200', barColor: 'bg-sky-500', progress: 20 };
+    case 'Growing':
+      return { badge: 'bg-teal-100 text-teal-900 dark:bg-teal-950/60 dark:text-teal-200', barColor: 'bg-teal-500', progress: 45 };
+    case 'Flowering':
+      return { badge: 'bg-violet-100 text-violet-900 dark:bg-violet-950/60 dark:text-violet-200', barColor: 'bg-violet-500', progress: 70 };
+    case 'Ready':
+      return { badge: 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200', barColor: 'bg-amber-500', progress: 92 };
+    case 'Harvested':
+      return { badge: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200', barColor: 'bg-emerald-500', progress: 100 };
+    case 'Closed':
+    default:
+      return { badge: 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200', barColor: 'bg-slate-400', progress: 100 };
+  }
+}
+
+function getCropEmoji(name: string): string {
+  const lower = name.toLowerCase();
+  if (lower.includes('cane')) return '🎋';
+  if (lower.includes('cotton')) return '☁️';
+  if (lower.includes('tomato')) return '🍅';
+  if (lower.includes('onion')) return '🧅';
+  if (lower.includes('maize') || lower.includes('corn')) return '🌽';
+  if (lower.includes('paddy') || lower.includes('rice')) return '🌾';
+  return '🌱';
+}
+
 interface SmartAgricultureSuiteProps {
   storeConfig: StoreConfig;
 }
@@ -528,20 +561,36 @@ export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProp
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-teal-800 p-4 text-white shadow-md sm:rounded-3xl sm:p-6"
+        className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-teal-800 p-4 text-white shadow-lg sm:rounded-3xl sm:p-6"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold">
+        <motion.div
+          animate={{ scale: [1, 1.12, 1], opacity: [0.18, 0.28, 0.18] }}
+          transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+          className="pointer-events-none absolute -top-16 -right-16 h-60 w-60 rounded-full bg-amber-300/35 blur-3xl"
+        />
+        <div className="relative z-10 flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold backdrop-blur-xs">
               <Sprout className="h-3.5 w-3.5 text-amber-300" />
               Smart Agriculture Operations Suite
             </span>
-            <h2 className="mt-2 text-xl font-extrabold sm:text-3xl">
+            <h2 className="mt-2 text-xl font-extrabold tracking-tight sm:text-3xl">
               Daily Farm, Crop, Labour &amp; Expense Tracker
             </h2>
             <p className="mt-1 text-xs text-slate-200 sm:text-sm">
-              Built for farmers &amp; agricultural teams — manage fields, irrigation, equipment, mandi prices &amp; monthly profit in one place.
+              Track plots, crop stages, daily work, irrigation, mandi rates &amp; yearly harvest profit in one place.
             </p>
+            <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-bold">
+              <span className="rounded-xl border border-white/15 bg-white/10 px-2.5 py-1">
+                🌾 {totalAcres} Active Acres ({uniqueFields} Plots)
+              </span>
+              <span className="rounded-xl border border-white/15 bg-white/10 px-2.5 py-1">
+                ✅ {presentWorkers}/{data.workers.length} Workers Active
+              </span>
+              <span className="rounded-xl border border-amber-300/30 bg-amber-400/15 px-2.5 py-1 text-amber-200">
+                💰 {periodPrefix} Net: {currency}{netBalance.toLocaleString('en-IN')}
+              </span>
+            </div>
           </div>
           <button
             type="button"
@@ -549,7 +598,7 @@ export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProp
               localStorage.removeItem(AGRI_STORAGE_KEY);
               setData(DEFAULT_AGRICULTURE_DATA);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-xs transition hover:bg-white/20"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset Demo Data
@@ -558,23 +607,32 @@ export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProp
       </motion.section>
 
       {/* All 10 Modules Navigation Grid — Visible Without Horizontal Scrolling */}
-      <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-200 bg-white p-2 shadow-2xs sm:grid-cols-5 lg:grid-cols-10 dark:border-slate-800 dark:bg-slate-900">
+      <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-200/90 bg-white/95 p-2 shadow-sm sm:grid-cols-5 lg:grid-cols-10 dark:border-slate-800 dark:bg-slate-900">
         {MODULES.map((m) => {
           const active = activeModule === m.id;
           return (
-            <button
+            <motion.button
               key={m.id}
               type="button"
+              whileTap={{ scale: 0.96 }}
               onClick={() => setActiveModule(m.id)}
-              className={`flex flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-center text-[11px] font-bold transition ${
+              className={`relative flex flex-col items-center justify-center gap-1 rounded-xl px-2 py-2.5 text-center text-[11px] font-bold transition ${
                 active
-                  ? 'bg-[#1B6B3A] text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                  ? 'bg-gradient-to-br from-slate-900 via-indigo-950 to-teal-800 text-white shadow-md'
+                  : 'text-slate-600 hover:bg-slate-100/90 dark:text-slate-300 dark:hover:bg-slate-800'
               }`}
             >
-              <m.icon className="h-4 w-4 shrink-0" />
+              <span
+                className={`flex h-7 w-7 items-center justify-center rounded-lg transition ${
+                  active
+                    ? 'bg-white/15 text-amber-300'
+                    : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                }`}
+              >
+                <m.icon className="h-4 w-4 shrink-0" />
+              </span>
               <span className="line-clamp-1">{m.short}</span>
-            </button>
+            </motion.button>
           );
         })}
       </div>
@@ -590,47 +648,99 @@ export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProp
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {[
-              { label: 'Total Fields', val: `${uniqueFields} (${totalAcres} ac)`, mod: 'crops' as AgriModuleId, tone: 'bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200' },
-              { label: 'Active / Harvested', val: `${activeCrops.length} / ${harvestedCrops.length}`, mod: 'crops' as AgriModuleId, tone: 'bg-lime-50 text-lime-900 dark:bg-lime-950/40 dark:text-lime-200' },
-              { label: 'Pending Tasks', val: `${pendingTasksCount}`, mod: 'tasks' as AgriModuleId, tone: 'bg-amber-50 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200' },
-              { label: 'Workers Present', val: `${presentWorkers}/${data.workers.length}`, mod: 'labour' as AgriModuleId, tone: 'bg-sky-50 text-sky-900 dark:bg-sky-950/40 dark:text-sky-200' },
-              { label: `${summaryPeriod === 'yearly' ? `${selectedYear} Expenses` : 'Monthly Expenses'}`, val: `${currency}${totalExpenses.toLocaleString('en-IN')}`, mod: 'expenses' as AgriModuleId, tone: 'bg-rose-50 text-rose-900 dark:bg-rose-950/40 dark:text-rose-200' },
-              { label: `${summaryPeriod === 'yearly' ? `${selectedYear} Net Profit` : 'Monthly Balance'}`, val: `${currency}${netBalance.toLocaleString('en-IN')}`, mod: 'reports' as AgriModuleId, tone: 'bg-[#1B6B3A] text-white' },
+              {
+                label: 'Total Fields',
+                val: `${uniqueFields} (${totalAcres} ac)`,
+                mod: 'crops' as AgriModuleId,
+                icon: MapPin,
+                tone: 'border border-emerald-200/80 bg-gradient-to-br from-emerald-50 to-teal-50/70 text-emerald-950 dark:border-emerald-900/60 dark:from-emerald-950/50 dark:to-teal-950/30 dark:text-emerald-200',
+                iconTone: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+              },
+              {
+                label: 'Active / Harvested',
+                val: `${activeCrops.length} / ${harvestedCrops.length}`,
+                mod: 'crops' as AgriModuleId,
+                icon: Sprout,
+                tone: 'border border-teal-200/80 bg-gradient-to-br from-teal-50 to-cyan-50/70 text-teal-950 dark:border-teal-900/60 dark:from-teal-950/50 dark:to-cyan-950/30 dark:text-teal-200',
+                iconTone: 'bg-teal-500/15 text-teal-700 dark:text-teal-300',
+              },
+              {
+                label: 'Pending Tasks',
+                val: `${pendingTasksCount}`,
+                mod: 'tasks' as AgriModuleId,
+                icon: CalendarCheck,
+                tone: 'border border-amber-200/80 bg-gradient-to-br from-amber-50 to-orange-50/70 text-amber-950 dark:border-amber-900/60 dark:from-amber-950/50 dark:to-orange-950/30 dark:text-amber-200',
+                iconTone: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+              },
+              {
+                label: 'Workers Present',
+                val: `${presentWorkers}/${data.workers.length}`,
+                mod: 'labour' as AgriModuleId,
+                icon: Users,
+                tone: 'border border-sky-200/80 bg-gradient-to-br from-sky-50 to-indigo-50/70 text-sky-950 dark:border-sky-900/60 dark:from-sky-950/50 dark:to-indigo-950/30 dark:text-sky-200',
+                iconTone: 'bg-sky-500/15 text-sky-700 dark:text-sky-300',
+              },
+              {
+                label: `${summaryPeriod === 'yearly' ? `${selectedYear} Expenses` : 'Monthly Expenses'}`,
+                val: `${currency}${totalExpenses.toLocaleString('en-IN')}`,
+                mod: 'expenses' as AgriModuleId,
+                icon: TrendingDown,
+                tone: 'border border-rose-200/80 bg-gradient-to-br from-rose-50 to-pink-50/70 text-rose-950 dark:border-rose-900/60 dark:from-rose-950/50 dark:to-pink-950/30 dark:text-rose-200',
+                iconTone: 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
+              },
+              {
+                label: `${summaryPeriod === 'yearly' ? `${selectedYear} Net Profit` : 'Monthly Balance'}`,
+                val: `${currency}${netBalance.toLocaleString('en-IN')}`,
+                mod: 'reports' as AgriModuleId,
+                icon: TrendingUp,
+                tone: 'border border-indigo-900/20 bg-gradient-to-br from-slate-900 via-indigo-950 to-teal-800 text-white shadow-sm',
+                iconTone: 'bg-white/15 text-amber-300',
+              },
             ].map((kpi) => (
-              <button
+              <motion.button
                 key={kpi.label}
                 type="button"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={() => setActiveModule(kpi.mod)}
-                className={`rounded-2xl p-3.5 text-left shadow-2xs transition hover:scale-[1.02] ${kpi.tone}`}
+                className={`flex flex-col justify-between rounded-2xl p-3.5 text-left shadow-2xs transition ${kpi.tone}`}
               >
-                <p className="text-[11px] font-semibold uppercase tracking-wide opacity-80">
-                  {kpi.label}
-                </p>
-                <p className="mt-1 text-lg font-extrabold tabular-nums sm:text-xl">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wide opacity-80">
+                    {kpi.label}
+                  </p>
+                  <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ${kpi.iconTone}`}>
+                    <kpi.icon className="h-3.5 w-3.5" />
+                  </span>
+                </div>
+                <p className="mt-2 text-lg font-extrabold tabular-nums sm:text-xl">
                   {kpi.val}
                 </p>
-              </button>
+              </motion.button>
             ))}
           </div>
 
           {/* Quick Crops Manager Directly on Farmer Dashboard */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5 dark:border-slate-800 dark:bg-slate-900">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-bold">
+                <h3 className="flex items-center gap-2 text-sm font-extrabold sm:text-base">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
+                    <Sprout className="h-4 w-4" />
+                  </span>
                   Farm Plots &amp; Active Crops ({totalAcres} Acres)
                 </h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Add a new crop or close completed crop cycles right from your dashboard
+                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  Tap any stage badge to advance growth, or add &amp; close crop cycles right from your dashboard
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowDashAddCrop((v) => !v)}
-                className={`inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                className={`inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-bold shadow-2xs transition ${
                   showDashAddCrop
                     ? 'border border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
-                    : 'bg-[#1B6B3A] text-white hover:bg-[#14522C]'
+                    : 'bg-gradient-to-r from-slate-900 via-indigo-950 to-teal-800 text-white hover:opacity-95'
                 }`}
               >
                 {showDashAddCrop ? (
@@ -648,50 +758,75 @@ export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProp
             {showDashAddCrop && (
               <form
                 onSubmit={addCrop}
-                className="mb-4 grid grid-cols-2 gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-3 sm:grid-cols-6 dark:border-emerald-900/60 dark:bg-emerald-950/30"
+                className="mb-4 grid grid-cols-2 gap-2.5 rounded-2xl border border-indigo-200 bg-gradient-to-br from-slate-50 to-indigo-50/40 p-3.5 sm:grid-cols-6 dark:border-indigo-900/60 dark:from-slate-800/80 dark:to-indigo-950/30"
               >
-                <input
-                  type="text"
-                  required
-                  placeholder="Crop Name * (e.g., Sugar Cane)"
-                  value={cropForm.name}
-                  onChange={(e) => setCropForm({ ...cropForm, name: e.target.value })}
-                  className="col-span-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900"
-                />
-                <input
-                  type="text"
-                  required
-                  placeholder="Plot / Field *"
-                  value={cropForm.field}
-                  onChange={(e) => setCropForm({ ...cropForm, field: e.target.value })}
-                  className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900"
-                />
-                <input
-                  type="number"
-                  step="0.5"
-                  placeholder="Acres"
-                  value={cropForm.acres}
-                  onChange={(e) => setCropForm({ ...cropForm, acres: e.target.value })}
-                  className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900"
-                />
-                <input
-                  type="date"
-                  title="Sowing Date"
-                  value={cropForm.sowingDate}
-                  onChange={(e) => setCropForm({ ...cropForm, sowingDate: e.target.value })}
-                  className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900"
-                />
-                <input
-                  type="date"
-                  title="Harvest Date"
-                  value={cropForm.harvestDate}
-                  onChange={(e) => setCropForm({ ...cropForm, harvestDate: e.target.value })}
-                  className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900"
-                />
-                <div className="col-span-2 flex gap-2 sm:col-span-6">
+                <div className="col-span-2">
+                  <label className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                    Crop Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g., Sugar Cane"
+                    value={cropForm.name}
+                    onChange={(e) => setCropForm({ ...cropForm, name: e.target.value })}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                    Plot / Field *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Plot 6"
+                    value={cropForm.field}
+                    onChange={(e) => setCropForm({ ...cropForm, field: e.target.value })}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                    Acres
+                  </label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    placeholder="2"
+                    value={cropForm.acres}
+                    onChange={(e) => setCropForm({ ...cropForm, acres: e.target.value })}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                    Sowing Date
+                  </label>
+                  <input
+                    type="date"
+                    title="Sowing Date"
+                    value={cropForm.sowingDate}
+                    onChange={(e) => setCropForm({ ...cropForm, sowingDate: e.target.value })}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                    Harvest (+1 Yr Auto)
+                  </label>
+                  <input
+                    type="date"
+                    title="Harvest Date (leave blank for +1 year)"
+                    value={cropForm.harvestDate}
+                    onChange={(e) => setCropForm({ ...cropForm, harvestDate: e.target.value })}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900"
+                  />
+                </div>
+                <div className="col-span-2 flex gap-2 pt-1 sm:col-span-6">
                   <button
                     type="submit"
-                    className="flex-1 rounded-xl bg-[#1B6B3A] px-4 py-2 text-xs font-bold text-white hover:bg-[#14522C]"
+                    className="flex-1 rounded-xl bg-gradient-to-r from-slate-900 via-indigo-950 to-teal-800 px-4 py-2 text-xs font-bold text-white shadow-xs hover:opacity-95"
                   >
                     Save Crop to Dashboard
                   </button>
@@ -706,42 +841,61 @@ export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProp
               </form>
             )}
 
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {data.crops.map((c) => {
                 const isClosed = c.stage === 'Closed';
+                const stageMeta = getStageMeta(c.stage);
                 return (
-                  <div
+                  <motion.div
                     key={`dash-crop-${c.id}`}
-                    className={`flex flex-col justify-between rounded-2xl border p-3 text-xs transition ${
+                    whileHover={{ y: -2 }}
+                    className={`flex flex-col justify-between rounded-2xl border p-3.5 text-xs transition ${
                       isClosed
-                        ? 'border-slate-200 bg-slate-100/70 opacity-70 dark:border-slate-800 dark:bg-slate-800/30'
-                        : 'border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-800/50'
+                        ? 'border-slate-200 bg-slate-100/70 opacity-75 dark:border-slate-800 dark:bg-slate-800/30'
+                        : 'border-slate-200/90 bg-gradient-to-br from-white to-slate-50/90 shadow-2xs hover:border-teal-300 hover:shadow-sm dark:border-slate-800 dark:from-slate-900 dark:to-slate-800/60'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className={`text-sm font-extrabold ${isClosed ? 'line-through' : ''}`}>
-                          {c.name}
-                        </p>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                          {c.field} • {c.acres} acres
-                        </p>
+                      <div className="flex items-start gap-2.5">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-lg dark:bg-slate-800">
+                          {getCropEmoji(c.name)}
+                        </span>
+                        <div>
+                          <p className={`text-sm font-extrabold ${isClosed ? 'line-through' : ''}`}>
+                            {c.name}
+                          </p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {c.field} • <span className="font-bold text-slate-700 dark:text-slate-200">{c.acres} acres</span>
+                          </p>
+                        </div>
                       </div>
                       <button
                         type="button"
                         onClick={() => cycleCropStage(c.id)}
-                        className={`rounded-lg px-2 py-0.5 text-[10px] font-bold ${
-                          isClosed
-                            ? 'bg-slate-300 text-slate-700'
-                            : 'bg-emerald-100 text-emerald-900'
-                        }`}
+                        title="Tap to change crop stage"
+                        className={`rounded-lg px-2.5 py-1 text-[10px] font-extrabold transition hover:scale-105 ${stageMeta.badge}`}
                       >
                         {c.stage}
                       </button>
                     </div>
-                    <div className="mt-2.5 flex items-center justify-between border-t border-slate-200 pt-2 dark:border-slate-700">
-                      <span className="text-[11px] text-slate-500">
-                        Harvest: {c.harvestDate}
+
+                    {/* Visual Crop Lifecycle Progress Bar */}
+                    <div className="mt-3">
+                      <div className="mb-1 flex justify-between text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                        <span>Sowed: {c.sowingDate}</span>
+                        <span>Est. {c.expectedYieldKg.toLocaleString('en-IN')} kg</span>
+                      </div>
+                      <div className="h-1.5 overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-700">
+                        <div
+                          style={{ width: `${stageMeta.progress}%` }}
+                          className={`h-full rounded-full transition-all duration-300 ${stageMeta.barColor}`}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                      <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                        🌾 Harvest: {c.harvestDate}
                       </span>
                       <div className="flex items-center gap-1.5">
                         <button
@@ -770,7 +924,7 @@ export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProp
                         </button>
                       </div>
                     </div>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>
