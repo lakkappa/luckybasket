@@ -4,9 +4,13 @@ import {
   BarChart3,
   Check,
   Copy,
+  Delete,
   Download,
   Edit3,
+  Eye,
+  EyeOff,
   FileSpreadsheet,
+  KeyRound,
   Lock,
   Mail,
   Megaphone,
@@ -17,6 +21,7 @@ import {
   Search,
   Settings,
   ShieldCheck,
+  Sparkles,
   Sprout,
   Maximize2,
   Trash2,
@@ -97,6 +102,8 @@ export function AdminPanel({
 }: AdminPanelProps) {
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
+  const [showPin, setShowPin] = useState(false);
+  const [pinShakeKey, setPinShakeKey] = useState(0);
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [search, setSearch] = useState('');
   const [editingItem, setEditingItem] = useState<VegetableItem | null>(null);
@@ -243,15 +250,41 @@ export function AdminPanel({
     );
   });
 
-  const handleUnlock = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (pinInput.trim() === storeConfig.adminPin) {
+  const verifyPin = (candidate: string) => {
+    if (candidate.trim() === storeConfig.adminPin) {
       onUnlock();
       setPinInput('');
       setPinError('');
     } else {
       setPinError('Incorrect PIN. Please try again.');
+      setPinShakeKey((k) => k + 1);
     }
+  };
+
+  const handleUnlock = (e: React.FormEvent) => {
+    e.preventDefault();
+    verifyPin(pinInput);
+  };
+
+  const expectedPinLength = Math.max(4, storeConfig.adminPin.length);
+
+  const handlePinDigit = (digit: string) => {
+    const base = pinError ? '' : pinInput;
+    if (base.length >= 6) return;
+    const next = `${base}${digit}`;
+    setPinInput(next);
+    setPinError('');
+    if (next === storeConfig.adminPin) {
+      verifyPin(next);
+    } else if (next.length === expectedPinLength) {
+      setPinError('Incorrect PIN. Tap Clear or try again.');
+      setPinShakeKey((k) => k + 1);
+    }
+  };
+
+  const handlePinBackspace = () => {
+    setPinInput((prev) => prev.slice(0, -1));
+    setPinError('');
   };
 
   const toggleSoldOut = (id: string) => {
@@ -453,43 +486,224 @@ export function AdminPanel({
             </div>
 
             {!unlocked ? (
-              <form
-                onSubmit={handleUnlock}
-                className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center"
-              >
-                <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-[#1B6B3A] dark:bg-emerald-950/60 dark:text-emerald-400">
-                  <Lock className="h-7 w-7" />
+              <div className="flex flex-1 items-center justify-center overflow-y-auto bg-gradient-to-br from-slate-50 via-white to-emerald-50/40 p-4 sm:p-8 dark:from-slate-950 dark:via-slate-900 dark:to-slate-900">
+                <div className="grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xl lg:grid-cols-12 dark:border-slate-800 dark:bg-slate-900">
+                  {/* Left Interactive Overview Panel */}
+                  <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-900 via-indigo-950 to-teal-900 p-7 text-white lg:col-span-5 lg:flex">
+                    <motion.div
+                      animate={{ scale: [1, 1.12, 1], opacity: [0.2, 0.32, 0.2] }}
+                      transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+                      className="pointer-events-none absolute -top-16 -right-16 h-52 w-52 rounded-full bg-amber-300/30 blur-3xl"
+                    />
+                    <div className="relative z-10">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold text-amber-200 backdrop-blur-xs">
+                        <Sparkles className="h-3.5 w-3.5" />
+                        Owner Control Center
+                      </span>
+                      <h3 className="mt-4 text-2xl font-extrabold leading-tight">
+                        {storeConfig.storeName} Admin &amp; Smart Farm
+                      </h3>
+                      <p className="mt-2 text-xs leading-relaxed text-slate-200">
+                        Enter your security PIN to manage daily vegetable rates, stock status, Gmail sales reports, and Smart Agriculture farm plots.
+                      </p>
+
+                      <div className="mt-6 space-y-2.5">
+                        {[
+                          { icon: BarChart3, label: 'Quick Price & Stock Updates', count: `${vegetables.length} items` },
+                          { icon: Sprout, label: 'Smart Agriculture & Harvest Tracker', count: '10 modules' },
+                          { icon: FileSpreadsheet, label: 'Sales Analytics & Gmail Reports', count: `${totalOrdersCount} orders` },
+                          { icon: Settings, label: 'UPI, Store & PIN Settings', count: 'Configured' },
+                        ].map((item) => (
+                          <div
+                            key={item.label}
+                            className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/8 px-3.5 py-2.5 text-xs backdrop-blur-xs"
+                          >
+                            <span className="flex items-center gap-2 font-semibold">
+                              <item.icon className="h-4 w-4 text-emerald-300" />
+                              {item.label}
+                            </span>
+                            <span className="rounded-lg bg-white/15 px-2 py-0.5 text-[10px] font-bold text-amber-200">
+                              {item.count}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="relative z-10 mt-6 border-t border-white/15 pt-4 text-[11px] text-slate-300">
+                      <p className="font-bold text-white">{storeConfig.ceo.name}</p>
+                      <p>{storeConfig.ceo.title} • {storeConfig.displayPhone}</p>
+                    </div>
+                  </div>
+
+                  {/* Right Interactive PIN Keypad & Visual Slots */}
+                  <form
+                    onSubmit={handleUnlock}
+                    className="flex flex-col items-center justify-center p-5 text-center sm:p-8 lg:col-span-7"
+                  >
+                    <motion.div
+                      key={pinShakeKey}
+                      animate={
+                        pinError
+                          ? { x: [0, -10, 10, -8, 8, -4, 4, 0] }
+                          : { scale: [0.95, 1] }
+                      }
+                      transition={{ duration: 0.35 }}
+                      className={`mb-3 flex h-14 w-14 items-center justify-center rounded-2xl shadow-sm transition-colors ${
+                        pinError
+                          ? 'bg-red-50 text-red-600 ring-2 ring-red-200 dark:bg-red-950/60 dark:text-red-400'
+                          : 'bg-gradient-to-br from-[#14522C] to-teal-600 text-white'
+                      }`}
+                    >
+                      <KeyRound className="h-6 w-6" />
+                    </motion.div>
+
+                    <h3 className="text-lg font-extrabold text-slate-900 sm:text-xl dark:text-white">
+                      Enter Admin PIN
+                    </h3>
+                    <div className="mt-1.5 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                      <span>
+                        Default PIN:{' '}
+                        <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-extrabold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+                          {STORE_CONFIG.adminPin}
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setShowPin((v) => !v)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                      >
+                        {showPin ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                        {showPin ? 'Hide' : 'Show'}
+                      </button>
+                    </div>
+
+                    {/* Visual Animated PIN Digit Boxes */}
+                    <motion.div
+                      key={`dots-${pinShakeKey}`}
+                      animate={pinError ? { x: [0, -8, 8, -6, 6, 0] } : {}}
+                      transition={{ duration: 0.3 }}
+                      className="mt-5 flex items-center justify-center gap-2.5"
+                    >
+                      {Array.from({ length: expectedPinLength }).map((_, idx) => {
+                        const char = pinInput[idx];
+                        const isActive = idx === pinInput.length && !pinError;
+                        return (
+                          <motion.div
+                            key={idx}
+                            animate={char ? { scale: [0.85, 1.08, 1] } : { scale: 1 }}
+                            transition={{ duration: 0.18 }}
+                            className={`flex h-12 w-11 items-center justify-center rounded-2xl border-2 text-lg font-extrabold transition sm:h-13 sm:w-12 ${
+                              pinError
+                                ? 'border-red-400 bg-red-50/70 text-red-700 dark:border-red-700 dark:bg-red-950/40 dark:text-red-300'
+                                : char
+                                  ? 'border-[#1B6B3A] bg-emerald-50 text-[#14522C] shadow-xs dark:border-emerald-500 dark:bg-emerald-950/50 dark:text-emerald-300'
+                                  : isActive
+                                    ? 'border-indigo-400 bg-indigo-50/50 dark:border-indigo-500 dark:bg-slate-800'
+                                    : 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/60'
+                            }`}
+                          >
+                            {char ? (
+                              showPin ? (
+                                char
+                              ) : (
+                                <span className="h-3 w-3 rounded-full bg-current" />
+                              )
+                            ) : (
+                              <span className="h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-slate-600" />
+                            )}
+                          </motion.div>
+                        );
+                      })}
+                    </motion.div>
+
+                    {/* Keyboard Input (Always works with typing/paste as well) */}
+                    <input
+                      type={showPin ? 'text' : 'password'}
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={pinInput}
+                      onChange={(e) => {
+                        const clean = e.target.value.replace(/\D/g, '').slice(0, 6);
+                        setPinInput(clean);
+                        setPinError('');
+                        if (clean === storeConfig.adminPin) {
+                          verifyPin(clean);
+                        }
+                      }}
+                      placeholder="Type PIN or tap keypad"
+                      aria-label="Enter Admin PIN"
+                      autoFocus
+                      className="mt-3 w-52 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-center text-xs font-semibold tracking-wider text-slate-700 outline-none focus:border-[#1B6B3A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    />
+
+                    {pinError && (
+                      <motion.p
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="mt-2 text-xs font-bold text-red-600 dark:text-red-400"
+                      >
+                        {pinError}
+                      </motion.p>
+                    )}
+
+                    {/* Interactive Tactile Number Keypad */}
+                    <div className="mt-4 grid w-full max-w-[260px] grid-cols-3 gap-2">
+                      {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
+                        <motion.button
+                          key={digit}
+                          type="button"
+                          whileHover={{ scale: 1.03 }}
+                          whileTap={{ scale: 0.92 }}
+                          onClick={() => handlePinDigit(digit)}
+                          className="flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-base font-extrabold text-slate-800 shadow-2xs transition hover:border-emerald-300 hover:bg-emerald-50/70 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:hover:border-emerald-600 dark:hover:bg-slate-700"
+                        >
+                          {digit}
+                        </motion.button>
+                      ))}
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.92 }}
+                        onClick={() => {
+                          setPinInput('');
+                          setPinError('');
+                        }}
+                        className="flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 text-xs font-bold text-slate-600 transition hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300"
+                      >
+                        Clear
+                      </motion.button>
+                      <motion.button
+                        type="button"
+                        whileHover={{ scale: 1.03 }}
+                        whileTap={{ scale: 0.92 }}
+                        onClick={() => handlePinDigit('0')}
+                        className="flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-base font-extrabold text-slate-800 shadow-2xs transition hover:border-emerald-300 hover:bg-emerald-50/70 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:hover:border-emerald-600 dark:hover:bg-slate-700"
+                      >
+                        0
+                      </motion.button>
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.92 }}
+                        onClick={handlePinBackspace}
+                        aria-label="Backspace"
+                        className="flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 text-slate-700 transition hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200"
+                      >
+                        <Delete className="h-4 w-4" />
+                      </motion.button>
+                    </div>
+
+                    <motion.button
+                      type="submit"
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.97 }}
+                      className="mt-4 flex w-full max-w-[260px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#14522C] via-[#1B6B3A] to-teal-600 px-6 py-2.5 text-sm font-bold text-white shadow-md transition hover:shadow-lg"
+                    >
+                      <ShieldCheck className="h-4 w-4" />
+                      Unlock Admin Console
+                    </motion.button>
+                  </form>
                 </div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                  Enter Admin PIN
-                </h3>
-                <p className="mt-1 max-w-xs text-xs text-slate-500 dark:text-slate-400">
-                  Default PIN is{' '}
-                  <span className="font-bold text-slate-700 dark:text-slate-200">
-                    {STORE_CONFIG.adminPin}
-                  </span>
-                  .
-                </p>
-                <input
-                  type="password"
-                  inputMode="numeric"
-                  maxLength={6}
-                  value={pinInput}
-                  onChange={(e) => setPinInput(e.target.value)}
-                  placeholder="Enter 4-digit PIN"
-                  autoFocus
-                  className="mt-4 w-48 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-center text-base font-bold tracking-widest text-slate-900 outline-none focus:border-[#1B6B3A] focus:ring-2 focus:ring-emerald-100 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                />
-                {pinError && (
-                  <p className="mt-2 text-xs font-semibold text-red-600">{pinError}</p>
-                )}
-                <button
-                  type="submit"
-                  className="mt-4 rounded-xl bg-[#1B6B3A] px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#14522C]"
-                >
-                  Unlock Admin Console
-                </button>
-              </form>
+              </div>
             ) : (
               <>
                 {/* Navigation Tabs — All 6 Visible Without Horizontal Scrolling */}
