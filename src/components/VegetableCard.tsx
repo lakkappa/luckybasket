@@ -44,16 +44,16 @@ export function VegetableCard({
   return (
     <motion.article
       layout
-      initial={{ opacity: 0, y: 18, scale: 0.98 }}
+      initial={{ opacity: 0, y: 16, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{
-        duration: 0.28,
-        delay: Math.min(index * 0.035, 0.25),
+        duration: 0.25,
+        delay: Math.min(index * 0.03, 0.2),
         layout: { type: 'spring', stiffness: 320, damping: 28 },
       }}
-      whileHover={{ y: -5 }}
-      className={`group flex flex-col justify-between rounded-2xl border bg-white p-4 shadow-xs transition-shadow hover:shadow-lg dark:bg-slate-900 ${
+      whileHover={{ y: -4 }}
+      className={`group flex flex-col justify-between rounded-2xl border bg-white p-2.5 shadow-xs transition-shadow hover:shadow-lg sm:p-4 dark:bg-slate-900 ${
         qty > 0
           ? mode === 'wholesale'
             ? 'border-amber-400 ring-2 ring-amber-400/25 dark:border-amber-500'
@@ -64,16 +64,16 @@ export function VegetableCard({
       <div>
         {/* Visual Header */}
         <div
-          className={`relative mb-3 flex h-40 items-center justify-center overflow-hidden rounded-xl ${product.accentBg}`}
+          className={`relative mb-2.5 flex h-28 items-center justify-center overflow-hidden rounded-xl sm:mb-3 sm:h-40 ${product.accentBg}`}
         >
           <motion.img
             src={product.image}
-            alt={product.name}
+            alt={displayName}
             loading="lazy"
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
           <span
-            className={`absolute top-2.5 left-2.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold shadow-2xs ${
+            className={`absolute top-2 left-2 rounded-full px-2 py-0.5 text-[10px] font-semibold shadow-2xs sm:top-2.5 sm:left-2.5 sm:px-2.5 sm:text-[11px] ${
               product.grade === 'Organic'
                 ? 'bg-emerald-700 text-white'
                 : 'bg-white/95 text-slate-700'
@@ -88,49 +88,53 @@ export function VegetableCard({
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.6, opacity: 0 }}
                 transition={{ type: 'spring', stiffness: 450, damping: 24 }}
-                className={`absolute top-2.5 right-2.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm ${
+                className={`absolute top-2 right-2 rounded-full px-2 py-0.5 text-[10px] font-bold text-white shadow-sm sm:top-2.5 sm:right-2.5 sm:px-2.5 sm:text-[11px] ${
                   mode === 'wholesale' ? 'bg-[#D97706]' : 'bg-[#1B6B3A]'
                 }`}
               >
-                {t.inCart} ×{qty}
+                ×{qty}
               </motion.span>
             )}
           </AnimatePresence>
           {!product.inStock && (
-            <span className="absolute top-2.5 right-2.5 rounded-full bg-red-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+            <span className="absolute top-2 right-2 rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-semibold text-white sm:top-2.5 sm:right-2.5 sm:px-2.5 sm:text-[11px]">
               {t.soldOut}
             </span>
           )}
         </div>
 
-        {/* Title & Origin */}
-        <div className="mb-1 flex items-start justify-between gap-2">
-          <div>
-            <h3 className="text-base font-bold text-slate-900 leading-snug dark:text-slate-100">
+        {/* Title & Per-Kg Rate */}
+        <div className="mb-1 flex items-start justify-between gap-1.5">
+          <div className="min-w-0">
+            <h3 className="truncate text-xs font-bold text-slate-900 leading-snug sm:text-base dark:text-slate-100">
               {displayName}
             </h3>
             {product.localName && (
-              <p className="text-xs text-slate-500 dark:text-slate-400">{product.localName}</p>
+              <p className="truncate text-[10px] text-slate-500 sm:text-xs dark:text-slate-400">
+                {product.localName}
+              </p>
             )}
           </div>
-          <span className="shrink-0 rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-[#1B6B3A] tabular-nums dark:bg-emerald-950/60 dark:text-emerald-300">
+          <span className="shrink-0 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-[#1B6B3A] tabular-nums sm:px-2 sm:text-xs dark:bg-emerald-950/60 dark:text-emerald-300">
             {STORE_CONFIG.currencySymbol}
             {ratePerKg}/kg
           </span>
         </div>
 
-        <p className="mb-2 flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mb-1.5 hidden items-center gap-1 text-xs text-slate-500 sm:flex dark:text-slate-400">
           <MapPin className="h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" />
           <span className="truncate">{product.origin}</span>
         </p>
-        <p className="mb-3 text-xs text-slate-600 line-clamp-2 dark:text-slate-400">{product.harvestNote}</p>
+        <p className="mb-2.5 hidden text-xs text-slate-600 line-clamp-2 sm:mb-3 sm:block dark:text-slate-400">
+          {product.harvestNote}
+        </p>
 
         {/* Pack Size Selector */}
-        <div className="mb-4">
-          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+        <div className="mb-3 sm:mb-4">
+          <p className="mb-1 hidden text-[11px] font-semibold uppercase tracking-wide text-slate-400 sm:block">
             {mode === 'wholesale' ? t.bulkPack : t.selectPack}
           </p>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1 sm:gap-1.5">
             {packs.map((pack) => {
               const isSelected = pack.id === activePack.id;
               return (
@@ -139,7 +143,7 @@ export function VegetableCard({
                   type="button"
                   whileTap={{ scale: 0.94 }}
                   onClick={() => setSelectedPackId(pack.id)}
-                  className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                  className={`rounded-lg border px-2 py-0.5 text-[11px] font-semibold transition sm:px-2.5 sm:py-1 sm:text-xs ${
                     isSelected
                       ? mode === 'wholesale'
                         ? 'border-[#D97706] bg-amber-50 text-amber-900 shadow-2xs dark:bg-amber-950/50 dark:text-amber-200'
@@ -155,19 +159,22 @@ export function VegetableCard({
         </div>
       </div>
 
-      {/* Price & Add to Cart */}
-      <div className="flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800">
+      {/* Price & Add to Cart (Stacked cleanly on narrow mobile, inline on sm+) */}
+      <div className="flex flex-col gap-2 border-t border-slate-100 pt-2.5 sm:flex-row sm:items-center sm:justify-between sm:pt-3 dark:border-slate-800">
         <motion.div
           key={`${activePack.id}-${activePack.price}`}
           initial={{ opacity: 0.5, y: 2 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.15 }}
+          className="leading-tight"
         >
-          <span className="text-lg font-extrabold text-slate-900 tabular-nums dark:text-white">
+          <span className="text-sm font-extrabold text-slate-900 tabular-nums sm:text-lg dark:text-white">
             {STORE_CONFIG.currencySymbol}
             {activePack.price.toLocaleString('en-IN')}
           </span>
-          <span className="ml-1 text-xs text-slate-500 dark:text-slate-400">/ {activePack.label}</span>
+          <span className="ml-1 text-[10px] text-slate-500 sm:text-xs dark:text-slate-400">
+            / {activePack.label}
+          </span>
         </motion.div>
 
         <AnimatePresence mode="wait" initial={false}>
@@ -175,7 +182,7 @@ export function VegetableCard({
             <button
               type="button"
               disabled
-              className="cursor-not-allowed rounded-xl bg-slate-100 px-3.5 py-2 text-xs font-semibold text-slate-400"
+              className="w-full cursor-not-allowed rounded-xl bg-slate-100 px-3 py-1.5 text-center text-[11px] font-semibold text-slate-400 sm:w-auto sm:px-3.5 sm:py-2 sm:text-xs dark:bg-slate-800"
             >
               {t.unavailable}
             </button>
@@ -183,14 +190,14 @@ export function VegetableCard({
             <motion.button
               key="add-btn"
               type="button"
-              initial={{ opacity: 0, scale: 0.85 }}
+              initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.85 }}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.92 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.94 }}
               transition={{ type: 'spring', stiffness: 450, damping: 25 }}
               onClick={() => onAdd(product.id, activePack.id)}
-              className={`flex items-center gap-1 rounded-xl px-4 py-2 text-xs font-bold text-white shadow-xs transition ${
+              className={`flex w-full items-center justify-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold text-white shadow-xs transition sm:w-auto sm:px-4 sm:py-2 ${
                 mode === 'wholesale'
                   ? 'bg-[#D97706] hover:bg-amber-700'
                   : 'bg-[#1B6B3A] hover:bg-[#14522C]'
@@ -202,11 +209,11 @@ export function VegetableCard({
           ) : (
             <motion.div
               key="qty-stepper"
-              initial={{ opacity: 0, scale: 0.85 }}
+              initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.85 }}
+              exit={{ opacity: 0, scale: 0.9 }}
               transition={{ type: 'spring', stiffness: 450, damping: 25 }}
-              className={`flex items-center gap-2 rounded-xl px-2 py-1 text-white shadow-xs ${
+              className={`flex w-full items-center justify-between rounded-xl px-2 py-1 text-white shadow-xs sm:w-auto sm:gap-2 ${
                 mode === 'wholesale' ? 'bg-[#D97706]' : 'bg-[#1B6B3A]'
               }`}
             >
@@ -223,7 +230,7 @@ export function VegetableCard({
                 key={qty}
                 initial={{ scale: 1.25 }}
                 animate={{ scale: 1 }}
-                className="min-w-5 text-center text-sm font-bold tabular-nums"
+                className="min-w-5 text-center text-xs font-bold tabular-nums sm:text-sm"
               >
                 {qty}
               </motion.span>

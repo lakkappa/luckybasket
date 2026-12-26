@@ -326,18 +326,20 @@ export function App() {
         initial={{ y: -28, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.35, ease: 'easeOut' }}
-        className="bg-slate-900 px-4 py-1.5 text-center text-xs font-medium text-white dark:bg-emerald-950"
+        className="bg-slate-900 px-3 py-1.5 text-center text-[11px] font-medium text-white sm:px-4 sm:text-xs dark:bg-emerald-950"
       >
-        <span className="inline-flex items-center gap-2">
+        <span className="inline-flex flex-wrap items-center justify-center gap-1.5">
           <motion.span
             animate={{ scale: [1, 1.45, 1], opacity: [0.75, 1, 0.75] }}
             transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-            className="h-2 w-2 rounded-full bg-[#25D366]"
+            className="h-2 w-2 shrink-0 rounded-full bg-[#25D366]"
           />
-          <Clock className="h-3.5 w-3.5 text-[#25D366]" />
-          {t.cutoffPrefix}{' '}
-          <span className="font-bold text-emerald-300 tabular-nums">{countdown}</span>{' '}
-          {t.cutoffSuffix}
+          <Clock className="hidden h-3.5 w-3.5 text-[#25D366] sm:inline" />
+          <span>
+            {t.cutoffPrefix}{' '}
+            <span className="font-bold text-emerald-300 tabular-nums">{countdown}</span>{' '}
+            {t.cutoffSuffix}
+          </span>
         </span>
       </motion.div>
 
@@ -355,14 +357,14 @@ export function App() {
         t={t}
       />
 
-      <main className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
+      <main className="mx-auto max-w-7xl px-3 pt-4 sm:px-6 sm:pt-6">
         {/* Hero Banner */}
         <motion.section
           key={mode}
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: 'easeOut' }}
-          className={`relative overflow-hidden rounded-3xl p-6 text-white shadow-md sm:p-8 ${
+          className={`relative overflow-hidden rounded-2xl p-4 text-white shadow-md sm:rounded-3xl sm:p-8 ${
             mode === 'wholesale'
               ? 'bg-gradient-to-br from-amber-800 via-amber-700 to-amber-600'
               : 'bg-gradient-to-br from-[#14522C] via-[#1B6B3A] to-emerald-600'
@@ -377,18 +379,18 @@ export function App() {
 
           <div className="relative z-10 grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
             <div className="lg:col-span-8">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-xs">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold backdrop-blur-xs sm:px-3 sm:text-xs">
                 <Sparkles className="h-3.5 w-3.5" />
                 {t.heroBadge}
               </span>
-              <h2 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-4xl">
+              <h2 className="mt-2.5 text-xl font-extrabold tracking-tight sm:mt-3 sm:text-4xl">
                 {mode === 'wholesale' ? t.heroTitleWholesale : t.heroTitleRetail}
               </h2>
-              <p className="mt-2 max-w-2xl text-sm text-white/90 sm:text-base">
+              <p className="mt-1.5 max-w-2xl text-xs text-white/90 sm:mt-2 sm:text-base">
                 {mode === 'wholesale' ? t.heroSubWholesale : t.heroSubRetail}
               </p>
 
-              <div className="mt-5 flex flex-wrap gap-3 text-xs font-medium text-white/95">
+              <div className="mt-4 flex flex-wrap gap-2 text-[11px] font-medium text-white/95 sm:mt-5 sm:gap-3 sm:text-xs">
                 {[
                   { icon: CheckCircle2, color: 'text-emerald-300', label: t.trustGrading },
                   {
@@ -408,7 +410,7 @@ export function App() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.12 + i * 0.06 }}
                     whileHover={{ y: -2, scale: 1.03 }}
-                    className="flex items-center gap-1.5 rounded-lg bg-black/15 px-3 py-1.5 backdrop-blur-xs"
+                    className="flex items-center gap-1.5 rounded-lg bg-black/15 px-2.5 py-1 backdrop-blur-xs sm:px-3 sm:py-1.5"
                   >
                     <badge.icon className={`h-3.5 w-3.5 ${badge.color}`} />
                     {badge.label}
@@ -441,8 +443,8 @@ export function App() {
           </div>
         </motion.section>
 
-        {/* Simple 3-Step Guide */}
-        <section className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {/* Simple 3-Step Guide (Swipeable Strip on Mobile, 3-Col Grid on Desktop) */}
+        <section className="mt-4 grid auto-cols-[78%] grid-flow-col gap-2.5 overflow-x-auto pb-1 sm:mt-5 sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-3 sm:gap-3 sm:overflow-visible">
           {[
             {
               step: '1',
@@ -644,7 +646,7 @@ export function App() {
         ) : (
           <motion.section
             layout
-            className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+            className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-6 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4"
           >
             <AnimatePresence mode="popLayout">
               {filteredVegetables.map((veg, index) => (
@@ -673,19 +675,19 @@ export function App() {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 90, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-            className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 p-3 backdrop-blur-md sm:hidden"
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 p-3 backdrop-blur-md sm:hidden dark:border-slate-800 dark:bg-slate-900/95"
           >
             <motion.button
               type="button"
               whileTap={{ scale: 0.98 }}
               onClick={() => setIsCartOpen(true)}
-              className="flex w-full items-center justify-between rounded-xl bg-[#1B6B3A] px-4 py-3 text-white shadow-lg"
+              className="flex w-full items-center justify-between rounded-xl bg-gradient-to-r from-[#14522C] to-emerald-600 px-4 py-2.5 text-white shadow-lg"
             >
               <div className="flex items-center gap-2.5 text-left">
                 <ShoppingBag className="h-5 w-5" />
                 <div>
-                  <p className="text-xs font-semibold text-emerald-100">
-                    {cartCount} {cartCount === 1 ? 'pack' : 'packs'} • {formatWeight(cartWeight)}
+                  <p className="text-[11px] font-semibold text-emerald-100">
+                    {cartCount} {t.itemsCount} • {formatWeight(cartWeight)}
                   </p>
                   <p className="text-sm font-extrabold tabular-nums">
                     {STORE_CONFIG.currencySymbol}
@@ -695,7 +697,7 @@ export function App() {
               </div>
               <span className="flex items-center gap-1 rounded-lg bg-[#25D366] px-3 py-1.5 text-xs font-extrabold text-slate-950">
                 <MessageCircle className="h-4 w-4" />
-                Order on WhatsApp
+                {t.cart} →
               </span>
             </motion.button>
           </motion.div>
@@ -768,7 +770,9 @@ export function App() {
             whileTap={{ scale: 0.92 }}
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             aria-label="Scroll to top"
-            className="fixed right-5 bottom-20 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-slate-900 text-white shadow-lg hover:bg-slate-800 sm:bottom-6"
+            className={`fixed right-3 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 text-white shadow-lg hover:bg-slate-800 sm:right-5 sm:bottom-6 sm:h-11 sm:w-11 dark:bg-slate-800 ${
+              cartCount > 0 ? 'bottom-24' : 'bottom-4'
+            }`}
           >
             <ArrowUp className="h-5 w-5" />
           </motion.button>
@@ -776,7 +780,13 @@ export function App() {
       </AnimatePresence>
 
       {/* Static FAQ & Rate Assistant Chatbot */}
-      <StaticChatbot vegetables={vegetables} mode={mode} lang={lang} t={t} />
+      <StaticChatbot
+        vegetables={vegetables}
+        mode={mode}
+        lang={lang}
+        t={t}
+        hasMobileCartBar={cartCount > 0}
+      />
 
       {/* Footer */}
       <Footer

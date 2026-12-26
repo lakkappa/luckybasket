@@ -18,6 +18,7 @@ interface StaticChatbotProps {
   mode: OrderMode;
   lang: Language;
   t: Translations;
+  hasMobileCartBar?: boolean;
 }
 
 function getStaticBotReply(
@@ -101,7 +102,13 @@ function getStaticBotReply(
   };
 }
 
-export function StaticChatbot({ vegetables, mode, lang, t }: StaticChatbotProps) {
+export function StaticChatbot({
+  vegetables,
+  mode,
+  lang,
+  t,
+  hasMobileCartBar = false,
+}: StaticChatbotProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -149,7 +156,11 @@ export function StaticChatbot({ vegetables, mode, lang, t }: StaticChatbotProps)
   };
 
   return (
-    <div className="fixed bottom-20 left-4 z-40 sm:bottom-6 sm:left-6">
+    <div
+      className={`fixed left-3 z-40 sm:bottom-6 sm:left-6 ${
+        hasMobileCartBar ? 'bottom-24' : 'bottom-4'
+      }`}
+    >
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -264,10 +275,12 @@ export function StaticChatbot({ vegetables, mode, lang, t }: StaticChatbotProps)
         whileTap={{ scale: 0.94 }}
         onClick={() => setIsOpen((v) => !v)}
         aria-label="Toggle FAQ Assistant"
-        className="flex items-center gap-2 rounded-full bg-gradient-to-r from-[#14522C] via-[#1B6B3A] to-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-emerald-900/25 ring-2 ring-white/80 dark:ring-slate-900"
+        className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#14522C] via-[#1B6B3A] to-emerald-600 px-3 py-2 text-[11px] font-bold text-white shadow-lg shadow-emerald-900/25 ring-2 ring-white/80 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-xs dark:ring-slate-900"
       >
         <Bot className="h-4 w-4" />
-        <span>{isOpen ? t.closeHelp : t.askAssistant}</span>
+        <span className={hasMobileCartBar && !isOpen ? 'hidden sm:inline' : 'inline'}>
+          {isOpen ? t.closeHelp : t.askAssistant}
+        </span>
       </motion.button>
     </div>
   );

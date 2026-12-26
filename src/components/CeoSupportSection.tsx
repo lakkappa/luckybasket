@@ -56,10 +56,10 @@ export function CeoSupportSection({ t }: CeoSupportSectionProps) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.45, ease: 'easeOut' }}
-      className="mx-auto mt-14 max-w-7xl px-4 sm:px-6"
+      className="mx-auto mt-10 max-w-7xl px-3 sm:mt-14 sm:px-6"
       aria-labelledby="ceo-support-heading"
     >
-      <div className="relative overflow-hidden rounded-3xl border border-emerald-900/10 bg-white shadow-md dark:border-slate-800 dark:bg-slate-900">
+      <div className="relative overflow-hidden rounded-2xl border border-emerald-900/10 bg-white shadow-md sm:rounded-3xl dark:border-slate-800 dark:bg-slate-900">
         {/* Ambient Animated Background Blobs */}
         <motion.div
           animate={{ scale: [1, 1.14, 1], opacity: [0.14, 0.25, 0.14] }}
@@ -72,7 +72,7 @@ export function CeoSupportSection({ t }: CeoSupportSectionProps) {
           className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-amber-300/30 blur-3xl dark:bg-amber-600/15"
         />
 
-        <div className="relative z-10 grid grid-cols-1 items-center gap-6 p-6 sm:p-8 lg:grid-cols-12 lg:gap-10">
+        <div className="relative z-10 grid grid-cols-1 items-center gap-5 p-4 sm:gap-6 sm:p-8 lg:grid-cols-12 lg:gap-10">
           {/* CEO Portrait with Gentle Float & Hover Zoom */}
           <motion.div
             initial={{ opacity: 0, x: -28, rotate: -1.5 }}
@@ -85,7 +85,7 @@ export function CeoSupportSection({ t }: CeoSupportSectionProps) {
               animate={{ y: [0, -6, 0] }}
               transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
               whileHover={{ scale: 1.02 }}
-              className="group relative mx-auto max-w-xs overflow-hidden rounded-2xl border-2 border-emerald-500/20 bg-slate-100 shadow-lg lg:max-w-none dark:border-emerald-500/30 dark:bg-slate-800"
+              className="group relative mx-auto max-w-[240px] overflow-hidden rounded-2xl border-2 border-emerald-500/20 bg-slate-100 shadow-lg sm:max-w-xs lg:max-w-none dark:border-emerald-500/30 dark:bg-slate-800"
             >
               <img
                 src={ceo.photo}

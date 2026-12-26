@@ -329,11 +329,11 @@ export function HowToOrderVideo({ lang, t }: HowToOrderVideoProps) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.45 }}
-      className="mx-auto mt-14 max-w-7xl px-4 sm:px-6"
+      className="mx-auto mt-10 max-w-7xl px-3 sm:mt-14 sm:px-6"
     >
-      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lg dark:border-slate-800 dark:bg-slate-900">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg sm:rounded-3xl dark:border-slate-800 dark:bg-slate-900">
         {/* Section Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-4 dark:border-slate-800">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3.5 sm:px-6 sm:py-4 dark:border-slate-800">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-[#1B6B3A] dark:bg-emerald-950/70 dark:text-emerald-300">
               <Sparkles className="h-3 w-3" />
@@ -383,7 +383,7 @@ export function HowToOrderVideo({ lang, t }: HowToOrderVideoProps) {
         {/* Video Stage + Chapter Playlist */}
         <div className="grid grid-cols-1 lg:grid-cols-12">
           {/* Cinema Stage */}
-          <div className="relative flex min-h-[380px] flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-950 via-[#0d331d] to-slate-900 p-5 text-white sm:p-7 lg:col-span-8">
+          <div className="relative flex min-h-[300px] flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-950 via-[#0d331d] to-slate-900 p-4 text-white sm:min-h-[380px] sm:p-7 lg:col-span-8">
             <motion.div
               animate={{ scale: [1, 1.2, 1], opacity: [0.18, 0.34, 0.18] }}
               transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
