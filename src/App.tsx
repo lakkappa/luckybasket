@@ -443,9 +443,9 @@ export function App() {
           </div>
         </motion.section>
 
-        {/* Simple 3-Step Guide (Swipeable Strip on Mobile, 3-Col Grid on Desktop) */}
-        <section className="mt-4 grid auto-cols-[78%] grid-flow-col gap-2.5 overflow-x-auto pb-1 sm:mt-5 sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-3 sm:gap-3 sm:overflow-visible">
-          {[
+        {/* Simple 3-Step Guide (Continuous Marquee on Mobile, 3-Col Grid on Desktop) */}
+        {(() => {
+          const steps = [
             {
               step: '1',
               icon: ListChecks,
@@ -464,31 +464,70 @@ export function App() {
               title: t.step3Title,
               desc: t.step3Desc,
             },
-          ].map((item, idx) => (
-            <motion.div
-              key={item.step}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ delay: 0.08 * idx, duration: 0.35 }}
-              whileHover={{ y: -3, scale: 1.01 }}
-              className="group flex items-start gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs transition-shadow hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
-            >
-              <motion.div
-                whileHover={{ rotate: 10 }}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-xs font-extrabold text-[#1B6B3A] transition-transform group-hover:scale-110 dark:bg-emerald-950/60 dark:text-emerald-400"
-              >
-                <item.icon className="h-4 w-4" />
-              </motion.div>
-              <div>
-                <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                  {item.step}. {item.title}
-                </p>
-                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{item.desc}</p>
+          ];
+
+          return (
+            <>
+              {/* Mobile Continuous Auto-Running Marquee */}
+              <div className="mt-4 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)] sm:hidden">
+                <motion.div
+                  animate={{ x: ['0%', '-50%'] }}
+                  transition={{ duration: 15, repeat: Infinity, ease: 'linear' }}
+                  className="flex w-max gap-2.5"
+                >
+                  {[...steps, ...steps].map((item, idx) => (
+                    <div
+                      key={`mob-step-${item.step}-${idx}`}
+                      className="flex w-[260px] shrink-0 items-start gap-2.5 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
+                    >
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-xs font-extrabold text-[#1B6B3A] dark:bg-emerald-950/60 dark:text-emerald-400">
+                        <item.icon className="h-4 w-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                          {item.step}. {item.title}
+                        </p>
+                        <p className="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+                          {item.desc}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </motion.div>
               </div>
-            </motion.div>
-          ))}
-        </section>
+
+              {/* Tablet / Desktop 3-Column Grid */}
+              <section className="mt-5 hidden grid-cols-3 gap-3 sm:grid">
+                {steps.map((item, idx) => (
+                  <motion.div
+                    key={item.step}
+                    initial={{ opacity: 0, y: 16 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ delay: 0.08 * idx, duration: 0.35 }}
+                    whileHover={{ y: -3, scale: 1.01 }}
+                    className="group flex items-start gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs transition-shadow hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
+                  >
+                    <motion.div
+                      whileHover={{ rotate: 10 }}
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-xs font-extrabold text-[#1B6B3A] transition-transform group-hover:scale-110 dark:bg-emerald-950/60 dark:text-emerald-400"
+                    >
+                      <item.icon className="h-4 w-4" />
+                    </motion.div>
+                    <div>
+                      <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                        {item.step}. {item.title}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </motion.div>
+                ))}
+              </section>
+            </>
+          );
+        })()}
 
         {/* Search & Category Filters */}
         <motion.section
