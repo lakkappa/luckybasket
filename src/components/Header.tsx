@@ -5,7 +5,6 @@ import {
   Moon,
   Settings,
   ShoppingBag,
-  Sprout,
   Store,
   Sun,
 } from 'lucide-react';
@@ -118,23 +117,6 @@ export function Header({
               className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-2xs transition hover:border-emerald-300 sm:h-9 sm:w-9 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300"
             >
               {theme === 'dark' ? <Sun className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : <Moon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
-            </motion.button>
-
-            <motion.button
-              type="button"
-              whileHover={{ y: -1 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => onViewChange('agriculture')}
-              aria-label={t.smartAgri}
-              className={`flex h-8 items-center gap-1 rounded-xl border px-2 text-[11px] font-bold shadow-2xs transition sm:h-9 sm:px-3 sm:text-xs ${
-                activeView === 'agriculture'
-                  ? 'border-transparent bg-gradient-to-r from-slate-900 via-indigo-950 to-teal-800 text-white shadow-sm'
-                  : 'border-teal-200 bg-teal-50/80 text-teal-900 hover:border-teal-300 hover:bg-teal-100/70 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-200 dark:hover:border-teal-600'
-              }`}
-            >
-              <Sprout className={`h-3.5 w-3.5 shrink-0 ${activeView === 'agriculture' ? 'text-amber-300' : 'text-teal-700 dark:text-teal-300'}`} />
-              <span className="sm:hidden">Agri</span>
-              <span className="hidden sm:inline">{t.smartAgri}</span>
             </motion.button>
 
             <motion.button
