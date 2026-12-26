@@ -5,7 +5,6 @@ import {
   Moon,
   Settings,
   ShoppingBag,
-  Sprout,
   Store,
   Sun,
 } from 'lucide-react';
@@ -122,10 +121,29 @@ export function Header({
 
             <motion.button
               type="button"
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={onOpenAdmin}
+              aria-label="LB Admin"
+              className={`flex h-8 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold shadow-2xs transition sm:h-9 sm:px-3 ${
+                isAdminUnlocked
+                  ? 'border-emerald-300 bg-emerald-50 text-[#1B6B3A] dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-500'
+              }`}
+            >
+              <Settings className="h-3.5 w-3.5 text-[#1B6B3A] dark:text-emerald-400" />
+              <span>LB Admin</span>
+              {isAdminUnlocked && (
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" title="LB Admin Logged In" />
+              )}
+            </motion.button>
+
+            <motion.button
+              type="button"
               whileHover={{ scale: 1.03, y: -1 }}
               whileTap={{ scale: 0.96 }}
               onClick={onOpenCart}
-              className="hidden items-center gap-2.5 rounded-xl bg-gradient-to-r from-[#14522C] via-[#1B6B3A] to-emerald-600 px-4 py-2 text-sm font-bold text-white shadow-md shadow-emerald-900/15 transition hover:shadow-lg sm:order-4 sm:flex"
+              className="hidden items-center gap-2.5 rounded-xl bg-gradient-to-r from-[#14522C] via-[#1B6B3A] to-emerald-600 px-4 py-2 text-sm font-bold text-white shadow-md shadow-emerald-900/15 transition hover:shadow-lg sm:flex"
             >
               <motion.span
                 key={`bag-${cartCount}`}
@@ -200,48 +218,6 @@ export function Header({
               )}
               <Store className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{t.vegMarketBulk}</span>
-            </button>
-          </div>
-
-          {/* Switch: LB Admin | Smart Agriculture (Full width on mobile, inline pill on desktop) */}
-          <div
-            className="grid w-full grid-cols-2 items-center rounded-xl border border-slate-200/90 bg-slate-100/95 p-0.5 shadow-2xs sm:order-2 sm:inline-flex sm:w-auto dark:border-slate-700 dark:bg-slate-800"
-            role="group"
-            aria-label="LB Admin and Smart Agriculture Switch"
-          >
-            <button
-              type="button"
-              onClick={onOpenAdmin}
-              aria-label="LB Admin"
-              className={`flex h-8 items-center justify-center gap-1.5 rounded-lg px-2.5 text-[11px] font-bold transition sm:h-8 sm:text-xs ${
-                isAdminUnlocked && activeView !== 'agriculture'
-                  ? 'bg-white text-[#1B6B3A] shadow-2xs dark:bg-slate-700 dark:text-emerald-300'
-                  : 'text-slate-700 hover:bg-white/70 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-700/70 dark:hover:text-white'
-              }`}
-            >
-              <Settings className="h-3.5 w-3.5 shrink-0 text-[#1B6B3A] dark:text-emerald-400" />
-              <span className="truncate">LB Admin</span>
-              {isAdminUnlocked && (
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" title="LB Admin Logged In" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onViewChange('agriculture')}
-              aria-label={t.smartAgri}
-              className={`flex h-8 items-center justify-center gap-1.5 rounded-lg px-2.5 text-[11px] font-bold transition sm:h-8 sm:text-xs ${
-                activeView === 'agriculture'
-                  ? 'bg-gradient-to-r from-slate-900 via-indigo-950 to-teal-800 text-white shadow-2xs'
-                  : 'text-teal-800 hover:bg-white/70 dark:text-teal-300 dark:hover:bg-slate-700/70'
-              }`}
-            >
-              <Sprout
-                className={`h-3.5 w-3.5 shrink-0 ${
-                  activeView === 'agriculture' ? 'text-amber-300' : 'text-teal-700 dark:text-teal-300'
-                }`}
-              />
-              <span className="truncate">{t.smartAgri}</span>
             </button>
           </div>
         </div>

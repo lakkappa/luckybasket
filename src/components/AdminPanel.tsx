@@ -43,7 +43,7 @@ import {
   getWhatsAppUrl,
 } from '../utils/whatsapp';
 
-type AdminTab = 'overview' | 'sales' | 'catalog' | 'broadcast' | 'settings' | 'agriculture';
+type AdminTab = 'overview' | 'sales' | 'catalog' | 'broadcast' | 'settings';
 
 interface AdminPanelProps {
   isOpen: boolean;
@@ -104,6 +104,7 @@ export function AdminPanel({
   const [pinError, setPinError] = useState('');
   const [showPin, setShowPin] = useState(false);
   const [pinShakeKey, setPinShakeKey] = useState(0);
+  const [adminSection, setAdminSection] = useState<'store' | 'agriculture'>('store');
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [search, setSearch] = useState('');
   const [editingItem, setEditingItem] = useState<VegetableItem | null>(null);
@@ -418,7 +419,6 @@ export function AdminPanel({
 
   const tabs: { id: AdminTab; label: string; shortLabel: string; icon: typeof BarChart3 }[] = [
     { id: 'overview', label: 'Overview & Quick Prices', shortLabel: 'Prices', icon: BarChart3 },
-    { id: 'agriculture', label: 'Smart Agriculture', shortLabel: 'Smart Agri', icon: Sprout },
     { id: 'sales', label: 'Sales & Email Report', shortLabel: 'Sales', icon: FileSpreadsheet },
     { id: 'catalog', label: 'Catalog & Stock', shortLabel: 'Catalog', icon: Package },
     { id: 'broadcast', label: 'WhatsApp Broadcast', shortLabel: 'Broadcast', icon: Megaphone },
@@ -446,7 +446,7 @@ export function AdminPanel({
             className="flex h-[100dvh] w-full max-w-7xl flex-col overflow-hidden rounded-none bg-white shadow-2xl sm:h-[94dvh] sm:max-h-[96dvh] sm:rounded-3xl dark:bg-slate-900 dark:text-slate-100"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-3.5 py-3 sm:px-5 sm:py-4 dark:border-slate-800 dark:bg-slate-800/70">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3.5 py-3 sm:px-5 sm:py-3.5 dark:border-slate-800 dark:bg-slate-800/70">
               <div className="flex min-w-0 items-center gap-2.5">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#14522C] to-emerald-600 text-white shadow-xs sm:h-10 sm:w-10">
                   <ShieldCheck className="h-5 w-5" />
@@ -456,16 +456,18 @@ export function AdminPanel({
                     LB Admin
                   </h2>
                   <p className="hidden text-xs text-slate-500 sm:block dark:text-slate-400">
-                    Manage daily prices, Smart Agriculture, sales reports &amp; store settings
+                    Switch between Store Admin and Smart Agriculture operations
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-1.5">
+
+              <div className="flex items-center gap-1.5 sm:order-3">
                 {unlocked && (
                   <button
                     type="button"
                     onClick={() => {
                       setEditingItem(null);
+                      setAdminSection('store');
                       onLock();
                     }}
                     className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
@@ -483,6 +485,50 @@ export function AdminPanel({
                   <X className="h-5 w-5" />
                 </button>
               </div>
+
+              {/* Primary Mode Switch inside Admin Screen: LB Admin | Smart Agriculture */}
+              {unlocked && (
+                <div
+                  className="grid w-full grid-cols-2 items-center rounded-xl border border-slate-200 bg-slate-200/75 p-0.5 sm:order-2 sm:inline-flex sm:w-auto dark:border-slate-700 dark:bg-slate-900"
+                  role="group"
+                  aria-label="Switch between LB Admin and Smart Agriculture"
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingItem(null);
+                      setAdminSection('store');
+                    }}
+                    className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
+                      adminSection === 'store'
+                        ? 'bg-white text-[#1B6B3A] shadow-xs dark:bg-slate-700 dark:text-emerald-300'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                    }`}
+                  >
+                    <Settings className="h-3.5 w-3.5 shrink-0" />
+                    <span>LB Admin</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingItem(null);
+                      setAdminSection('agriculture');
+                    }}
+                    className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
+                      adminSection === 'agriculture'
+                        ? 'bg-gradient-to-r from-slate-900 via-indigo-950 to-teal-800 text-white shadow-xs'
+                        : 'text-teal-800 hover:bg-white/60 dark:text-teal-300 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <Sprout
+                      className={`h-3.5 w-3.5 shrink-0 ${
+                        adminSection === 'agriculture' ? 'text-amber-300' : 'text-teal-700 dark:text-teal-300'
+                      }`}
+                    />
+                    <span>Smart Agriculture</span>
+                  </button>
+                </div>
+              )}
             </div>
 
             {!unlocked ? (
@@ -713,7 +759,28 @@ export function AdminPanel({
               </div>
             ) : (
               <>
-                {/* Navigation Tabs — All 6 Visible Without Horizontal Scrolling */}
+                {adminSection === 'agriculture' ? (
+                  /* Smart Agriculture Workspace Inside Admin Screen */
+                  <div className="flex-1 space-y-3 overflow-y-auto p-3.5 sm:p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-200/80 bg-indigo-50/50 px-3.5 py-2.5 dark:border-indigo-900/60 dark:bg-indigo-950/30">
+                      <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-slate-100">
+                        <Sprout className="h-4 w-4 text-teal-700 dark:text-teal-300" />
+                        <span>Smart Agriculture — Farm &amp; Crop Operations</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={onOpenFullAgriculture}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-slate-900 via-indigo-950 to-teal-800 px-3 py-1.5 text-xs font-bold text-white hover:opacity-95"
+                      >
+                        <Maximize2 className="h-3.5 w-3.5" />
+                        Open Full Page
+                      </button>
+                    </div>
+                    <SmartAgricultureSuite storeConfig={storeConfig} />
+                  </div>
+                ) : (
+                  <>
+                {/* Navigation Tabs — All 5 Visible Without Horizontal Scrolling */}
                 <div className="grid grid-cols-3 gap-1.5 border-b border-slate-200 bg-white px-3 py-2 sm:flex sm:flex-wrap sm:px-5 sm:py-2.5 dark:border-slate-800 dark:bg-slate-900">
                   {tabs.map((t) => {
                     const active = activeTab === t.id && !editingItem;
@@ -1604,25 +1671,6 @@ export function AdminPanel({
                       )}
                     </div>
                   </form>
-                ) : activeTab === 'agriculture' ? (
-                  /* TAB 6: Smart Agriculture Suite (Admin Only) */
-                  <div className="flex-1 space-y-3 overflow-y-auto p-3.5 sm:p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
-                      <div className="flex items-center gap-2 text-xs font-bold text-emerald-950 dark:text-emerald-200">
-                        <Sprout className="h-4 w-4 text-[#1B6B3A] dark:text-emerald-400" />
-                        <span>Smart Agriculture — Farm &amp; Crop Operations</span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={onOpenFullAgriculture}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#1B6B3A] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#14522C]"
-                      >
-                        <Maximize2 className="h-3.5 w-3.5" />
-                        Open Full Page
-                      </button>
-                    </div>
-                    <SmartAgricultureSuite storeConfig={storeConfig} />
-                  </div>
                 ) : (
                   /* TAB 2: Full Catalog & Stock Manager */
                   <div className="flex flex-1 flex-col overflow-hidden">
@@ -1765,6 +1813,8 @@ export function AdminPanel({
                       </button>
                     </div>
                   </div>
+                )}
+                  </>
                 )}
               </>
             )}
