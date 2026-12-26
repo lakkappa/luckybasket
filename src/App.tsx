@@ -1,0 +1,792 @@
+import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  ArrowUp,
+  CheckCircle2,
+  Clock,
+  LayoutGrid,
+  ListChecks,
+  MessageCircle,
+  RotateCw,
+  Search,
+  ShoppingBag,
+  Sparkles,
+  Table2,
+  Truck,
+  X,
+} from 'lucide-react';
+import { AdminPanel } from './components/AdminPanel';
+import { CartDrawer } from './components/CartDrawer';
+import { CeoSupportSection } from './components/CeoSupportSection';
+import { Footer } from './components/Footer';
+import { Header } from './components/Header';
+import { HowToOrderVideo } from './components/HowToOrderVideo';
+import { RateBoardTable } from './components/RateBoardTable';
+import { StaticChatbot } from './components/StaticChatbot';
+import { VegetableCard } from './components/VegetableCard';
+import { CATEGORIES, STORE_CONFIG, VEGETABLES } from './config/storeConfig';
+import { TRANSLATIONS, type Language } from './i18n/translations';
+import type {
+  CartItem,
+  CategoryId,
+  OrderMode,
+  OrderRecord,
+  StoreConfig,
+  VegetableItem,
+} from './types/store';
+import { formatWeight, resolveCartLines } from './utils/whatsapp';
+
+const STORAGE_KEY = 'harvestlink_whatsapp_cart_v1';
+const CATALOG_STORAGE_KEY = 'geeta_harvestlink_catalog_v1';
+const STORE_SETTINGS_KEY = 'luckybasket_store_settings_v1';
+const LAST_ORDER_KEY = 'luckybasket_last_order_v1';
+const ORDER_HISTORY_KEY = 'luckybasket_order_history_v1';
+const THEME_KEY = 'luckybasket_theme_v1';
+const LANG_KEY = 'luckybasket_lang_v1';
+
+function getCutoffCountdown(): string {
+  const now = new Date();
+  const cutoff = new Date(now);
+  cutoff.setHours(21, 0, 0, 0); // 9:00 PM cutoff for 6:00 AM harvest
+  if (now >= cutoff) {
+    cutoff.setDate(cutoff.getDate() + 1);
+  }
+  const diffMs = cutoff.getTime() - now.getTime();
+  const hrs = Math.floor(diffMs / 3600000);
+  const mins = Math.floor((diffMs % 3600000) / 60000);
+  const secs = Math.floor((diffMs % 60000) / 1000);
+  return `${hrs}h ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`;
+}
+
+export function App() {
+  const [mode, setMode] = useState<OrderMode>('retail');
+  const [selectedCategory, setSelectedCategory] = useState<CategoryId>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [inStockOnly, setInStockOnly] = useState(false);
+  const [viewType, setViewType] = useState<'grid' | 'table'>('grid');
+  const [countdown, setCountdown] = useState(getCutoffCountdown);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isAdminOpen, setIsAdminOpen] = useState(false);
+  const [orderPlacedToast, setOrderPlacedToast] = useState(false);
+
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'dark' || saved === 'light') return saved;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
+
+  const [lang, setLang] = useState<Language>(() => {
+    try {
+      const saved = localStorage.getItem(LANG_KEY);
+      if (saved === 'en' || saved === 'hi' || saved === 'kn') return saved;
+      return 'en';
+    } catch {
+      return 'en';
+    }
+  });
+
+  const t = TRANSLATIONS[lang];
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(LANG_KEY, lang);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [lang]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
+
+  const [lastOrder, setLastOrder] = useState<CartItem[]>(() => {
+    try {
+      const saved = localStorage.getItem(LAST_ORDER_KEY);
+      return saved ? (JSON.parse(saved) as CartItem[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [orderHistory, setOrderHistory] = useState<OrderRecord[]>(() => {
+    try {
+      const saved = localStorage.getItem(ORDER_HISTORY_KEY);
+      return saved ? (JSON.parse(saved) as OrderRecord[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(ORDER_HISTORY_KEY, JSON.stringify(orderHistory));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [orderHistory]);
+
+  const [vegetables, setVegetables] = useState<VegetableItem[]>(() => {
+    try {
+      const saved = localStorage.getItem(CATALOG_STORAGE_KEY);
+      return saved ? (JSON.parse(saved) as VegetableItem[]) : VEGETABLES;
+    } catch {
+      return VEGETABLES;
+    }
+  });
+
+  const [storeConfig, setStoreConfig] = useState<StoreConfig>(() => {
+    try {
+      const saved = localStorage.getItem(STORE_SETTINGS_KEY);
+      return saved ? { ...STORE_CONFIG, ...(JSON.parse(saved) as Partial<StoreConfig>) } : STORE_CONFIG;
+    } catch {
+      return STORE_CONFIG;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORE_SETTINGS_KEY, JSON.stringify(storeConfig));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [storeConfig]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CATALOG_STORAGE_KEY, JSON.stringify(vegetables));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [vegetables]);
+
+  useEffect(() => {
+    const onScroll = () => setShowScrollTop(window.scrollY > 360);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const timer = setInterval(() => setCountdown(getCutoffCountdown()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const [cart, setCart] = useState<CartItem[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? (JSON.parse(saved) as CartItem[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [cart]);
+
+  const modeCart = useMemo(
+    () => cart.filter((item) => item.mode === mode),
+    [cart, mode],
+  );
+  const resolvedLines = useMemo(
+    () => resolveCartLines(modeCart, vegetables),
+    [modeCart, vegetables],
+  );
+
+  const cartCount = resolvedLines.reduce((sum, l) => sum + l.item.quantity, 0);
+  const cartTotal = resolvedLines.reduce((sum, l) => sum + l.lineTotal, 0);
+  const cartWeight = resolvedLines.reduce((sum, l) => sum + l.lineWeightKg, 0);
+
+  const filteredVegetables = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return vegetables.filter((veg) => {
+      const matchesCat =
+        selectedCategory === 'all' || veg.category === selectedCategory;
+      const matchesStock = !inStockOnly || veg.inStock;
+      const matchesSearch =
+        !q ||
+        veg.name.toLowerCase().includes(q) ||
+        (veg.localName && veg.localName.toLowerCase().includes(q)) ||
+        veg.origin.toLowerCase().includes(q);
+      return matchesCat && matchesStock && matchesSearch;
+    });
+  }, [vegetables, selectedCategory, inStockOnly, searchQuery]);
+
+  const getQuantity = (productId: string, packId: string) => {
+    const found = cart.find(
+      (c) => c.productId === productId && c.packId === packId && c.mode === mode,
+    );
+    return found?.quantity ?? 0;
+  };
+
+  const handleAdd = (productId: string, packId: string) => {
+    setCart((prev) => [...prev, { productId, packId, mode, quantity: 1 }]);
+  };
+
+  const handleUpdateQty = (productId: string, packId: string, delta: number) => {
+    setCart((prev) =>
+      prev
+        .map((item) => {
+          if (
+            item.productId === productId &&
+            item.packId === packId &&
+            item.mode === mode
+          ) {
+            return { ...item, quantity: item.quantity + delta };
+          }
+          return item;
+        })
+        .filter((item) => item.quantity > 0),
+    );
+  };
+
+  const handleClearModeCart = () => {
+    setCart((prev) => prev.filter((item) => item.mode !== mode));
+  };
+
+  const handleOrderPlaced = (record: OrderRecord) => {
+    setOrderHistory((prev) => [record, ...prev]);
+    if (modeCart.length > 0) {
+      setLastOrder(modeCart);
+      try {
+        localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(modeCart));
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+    setOrderPlacedToast(true);
+    setTimeout(() => setOrderPlacedToast(false), 4000);
+  };
+
+  const handleLoadDemoOrders = () => {
+    const now = Date.now();
+    const demo: OrderRecord[] = [
+      {
+        id: 'LB-4821',
+        createdAt: new Date(now - 3600_000 * 3).toISOString(),
+        mode: 'retail',
+        customerName: 'Priya Sharma',
+        phone: '9876543210',
+        paymentPreference: 'Advance UPI',
+        totalWeightKg: 4,
+        totalAmount: 128,
+        items: [
+          { productId: 'tomato-country', name: 'Country Tomato', packLabel: '2 kg', quantity: 1, weightKg: 2, lineTotal: 64 },
+          { productId: 'onion-red', name: 'Red Onion', packLabel: '2 kg', quantity: 1, weightKg: 2, lineTotal: 60 },
+        ],
+      },
+      {
+        id: 'LB-4822',
+        createdAt: new Date(now - 3600_000 * 1).toISOString(),
+        mode: 'wholesale',
+        customerName: 'Ramesh Mandi Stall',
+        phone: '9988776655',
+        paymentPreference: 'Cash / UPI on Delivery',
+        totalWeightKg: 75,
+        totalAmount: 1700,
+        items: [
+          { productId: 'onion-red', name: 'Red Onion', packLabel: '50 kg Sack', quantity: 1, weightKg: 50, lineTotal: 1100 },
+          { productId: 'tomato-country', name: 'Country Tomato', packLabel: '25 kg Crate', quantity: 1, weightKg: 25, lineTotal: 600 },
+        ],
+      },
+    ];
+    setOrderHistory((prev) => [...demo, ...prev]);
+  };
+
+  const handleRepeatLastOrder = () => {
+    const matchingModeItems = lastOrder.filter((item) => item.mode === mode);
+    const itemsToRestore = matchingModeItems.length > 0 ? matchingModeItems : lastOrder;
+    if (itemsToRestore.length === 0) return;
+
+    setCart((prev) => {
+      const otherMode = prev.filter((i) => i.mode !== mode);
+      const restored = itemsToRestore.map((i) => ({ ...i, mode }));
+      return [...otherMode, ...restored];
+    });
+    setIsCartOpen(true);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F8FAF8] pb-24 transition-colors duration-300 sm:pb-12 dark:bg-slate-950 dark:text-slate-100">
+      {/* Morning Harvest Cutoff Bar */}
+      <motion.div
+        initial={{ y: -28, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.35, ease: 'easeOut' }}
+        className="bg-slate-900 px-4 py-1.5 text-center text-xs font-medium text-white dark:bg-emerald-950"
+      >
+        <span className="inline-flex items-center gap-2">
+          <motion.span
+            animate={{ scale: [1, 1.45, 1], opacity: [0.75, 1, 0.75] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+            className="h-2 w-2 rounded-full bg-[#25D366]"
+          />
+          <Clock className="h-3.5 w-3.5 text-[#25D366]" />
+          {t.cutoffPrefix}{' '}
+          <span className="font-bold text-emerald-300 tabular-nums">{countdown}</span>{' '}
+          {t.cutoffSuffix}
+        </span>
+      </motion.div>
+
+      <Header
+        mode={mode}
+        onModeChange={setMode}
+        cartCount={cartCount}
+        cartTotal={cartTotal}
+        onOpenCart={() => setIsCartOpen(true)}
+        onOpenAdmin={() => setIsAdminOpen(true)}
+        theme={theme}
+        onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+        lang={lang}
+        onChangeLang={setLang}
+        t={t}
+      />
+
+      <main className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
+        {/* Hero Banner */}
+        <motion.section
+          key={mode}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: 'easeOut' }}
+          className={`relative overflow-hidden rounded-3xl p-6 text-white shadow-md sm:p-8 ${
+            mode === 'wholesale'
+              ? 'bg-gradient-to-br from-amber-800 via-amber-700 to-amber-600'
+              : 'bg-gradient-to-br from-[#14522C] via-[#1B6B3A] to-emerald-600'
+          }`}
+        >
+          {/* Decorative Ambient Glow */}
+          <motion.div
+            animate={{ scale: [1, 1.08, 1], opacity: [0.16, 0.24, 0.16] }}
+            transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+            className="pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full bg-white blur-3xl"
+          />
+
+          <div className="relative z-10 grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-8">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-xs">
+                <Sparkles className="h-3.5 w-3.5" />
+                {t.heroBadge}
+              </span>
+              <h2 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-4xl">
+                {mode === 'wholesale' ? t.heroTitleWholesale : t.heroTitleRetail}
+              </h2>
+              <p className="mt-2 max-w-2xl text-sm text-white/90 sm:text-base">
+                {mode === 'wholesale' ? t.heroSubWholesale : t.heroSubRetail}
+              </p>
+
+              <div className="mt-5 flex flex-wrap gap-3 text-xs font-medium text-white/95">
+                {[
+                  { icon: CheckCircle2, color: 'text-emerald-300', label: t.trustGrading },
+                  {
+                    icon: Truck,
+                    color: 'text-emerald-300',
+                    label: mode === 'wholesale' ? t.trustSlotsWholesale : t.trustSlotsRetail,
+                  },
+                  {
+                    icon: MessageCircle,
+                    color: 'text-[#25D366]',
+                    label: `${t.orderDesk}: ${STORE_CONFIG.displayPhone}`,
+                  },
+                ].map((badge, i) => (
+                  <motion.span
+                    key={badge.label}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.12 + i * 0.06 }}
+                    whileHover={{ y: -2, scale: 1.03 }}
+                    className="flex items-center gap-1.5 rounded-lg bg-black/15 px-3 py-1.5 backdrop-blur-xs"
+                  >
+                    <badge.icon className={`h-3.5 w-3.5 ${badge.color}`} />
+                    {badge.label}
+                  </motion.span>
+                ))}
+              </div>
+            </div>
+
+            {/* Floating Showcase Card */}
+            <motion.div
+              animate={{ y: [0, -8, 0] }}
+              transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+              whileHover={{ rotate: 1.5, scale: 1.03 }}
+              className="hidden lg:col-span-4 lg:flex lg:justify-end"
+            >
+              <div className="w-64 overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-2.5 shadow-xl backdrop-blur-md">
+                <img
+                  src="./images/basket.jpg"
+                  alt="Fresh farm vegetable basket"
+                  className="h-36 w-full rounded-xl object-cover"
+                />
+                <div className="mt-2 flex items-center justify-between px-1 text-xs font-semibold">
+                  <span>{t.morningBox}</span>
+                  <span className="rounded-md bg-[#25D366] px-2 py-0.5 text-slate-950 font-bold">
+                    {t.fresh}
+                  </span>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </motion.section>
+
+        {/* Simple 3-Step Guide */}
+        <section className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {[
+            {
+              step: '1',
+              icon: ListChecks,
+              title: t.step1Title,
+              desc: t.step1Desc,
+            },
+            {
+              step: '2',
+              icon: ShoppingBag,
+              title: t.step2Title,
+              desc: t.step2Desc,
+            },
+            {
+              step: '3',
+              icon: MessageCircle,
+              title: t.step3Title,
+              desc: t.step3Desc,
+            },
+          ].map((item, idx) => (
+            <motion.div
+              key={item.step}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ delay: 0.08 * idx, duration: 0.35 }}
+              whileHover={{ y: -3, scale: 1.01 }}
+              className="group flex items-start gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs transition-shadow hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
+            >
+              <motion.div
+                whileHover={{ rotate: 10 }}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-xs font-extrabold text-[#1B6B3A] transition-transform group-hover:scale-110 dark:bg-emerald-950/60 dark:text-emerald-400"
+              >
+                <item.icon className="h-4 w-4" />
+              </motion.div>
+              <div>
+                <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                  {item.step}. {item.title}
+                </p>
+                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{item.desc}</p>
+              </div>
+            </motion.div>
+          ))}
+        </section>
+
+        {/* Search & Category Filters */}
+        <motion.section
+          initial={{ opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.3 }}
+          className="mt-6 space-y-4"
+        >
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative flex-1 sm:max-w-md">
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={t.searchPlaceholder}
+                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-9 pl-10 text-sm text-slate-900 shadow-2xs outline-none transition focus:border-[#1B6B3A] focus:ring-2 focus:ring-emerald-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:ring-emerald-900"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search"
+                  className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              {lastOrder.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleRepeatLastOrder}
+                  className="flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-900 transition hover:bg-amber-100"
+                >
+                  <RotateCw className="h-3.5 w-3.5" />
+                  {t.repeatLastOrder}
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setInStockOnly((v) => !v)}
+                className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                  inStockOnly
+                    ? 'border-[#1B6B3A] bg-emerald-50 text-[#1B6B3A]'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                }`}
+              >
+                {inStockOnly ? `✓ ${t.inStockOnly}` : t.inStockOnly}
+              </button>
+
+              {/* Card Grid vs Quick Rate Board Toggle */}
+              <div className="flex items-center rounded-xl border border-slate-200 bg-white p-0.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900">
+                <button
+                  type="button"
+                  onClick={() => setViewType('grid')}
+                  className={`flex items-center gap-1 rounded-lg px-2.5 py-1 transition ${
+                    viewType === 'grid'
+                      ? 'bg-[#1B6B3A] text-white'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  }`}
+                >
+                  <LayoutGrid className="h-3.5 w-3.5" />
+                  <span>{t.cardsView}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewType('table')}
+                  className={`flex items-center gap-1 rounded-lg px-2.5 py-1 transition ${
+                    viewType === 'table'
+                      ? 'bg-[#1B6B3A] text-white'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  }`}
+                >
+                  <Table2 className="h-3.5 w-3.5" />
+                  <span>{t.rateBoardView}</span>
+                </button>
+              </div>
+
+              <p className="text-xs font-medium text-slate-500">
+                <span className="font-bold text-slate-800 dark:text-slate-200">{filteredVegetables.length}</span>{' '}
+                {t.itemsCount}
+              </p>
+            </div>
+          </div>
+
+          {/* Animated Category Pills */}
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {CATEGORIES.map((cat) => {
+              const active = selectedCategory === cat.id;
+              return (
+                <motion.button
+                  key={cat.id}
+                  type="button"
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => setSelectedCategory(cat.id)}
+                  className={`relative flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
+                    active
+                      ? 'border-transparent text-white'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="category-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className={`absolute inset-0 rounded-full shadow-xs ${
+                        mode === 'wholesale' ? 'bg-[#D97706]' : 'bg-[#1B6B3A]'
+                      }`}
+                    />
+                  )}
+                  <span className="relative z-10">{cat.emoji}</span>
+                  <span className="relative z-10">{t.categories[cat.id] ?? cat.label}</span>
+                </motion.button>
+              );
+            })}
+          </div>
+        </motion.section>
+
+        {/* Product Grid with Layout Transitions */}
+        {filteredVegetables.length === 0 ? (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-12 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-900"
+          >
+            <p className="text-base font-semibold text-slate-700 dark:text-slate-200">
+              {t.noResults}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setSelectedCategory('all');
+              }}
+              className="mt-3 rounded-xl bg-emerald-50 px-4 py-2 text-xs font-bold text-[#1B6B3A] hover:bg-emerald-100"
+            >
+              {t.resetFilters}
+            </button>
+          </motion.div>
+        ) : viewType === 'table' ? (
+          <RateBoardTable
+            vegetables={filteredVegetables}
+            mode={mode}
+            lang={lang}
+            t={t}
+            getQuantity={getQuantity}
+            onAdd={handleAdd}
+            onUpdateQty={handleUpdateQty}
+          />
+        ) : (
+          <motion.section
+            layout
+            className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          >
+            <AnimatePresence mode="popLayout">
+              {filteredVegetables.map((veg, index) => (
+                <VegetableCard
+                  key={veg.id}
+                  product={veg}
+                  mode={mode}
+                  index={index}
+                  lang={lang}
+                  t={t}
+                  getQuantity={getQuantity}
+                  onAdd={handleAdd}
+                  onUpdateQty={handleUpdateQty}
+                />
+              ))}
+            </AnimatePresence>
+          </motion.section>
+        )}
+      </main>
+
+      {/* Mobile Sticky Bottom Cart Bar */}
+      <AnimatePresence>
+        {cartCount > 0 && (
+          <motion.div
+            initial={{ y: 90, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 90, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 p-3 backdrop-blur-md sm:hidden"
+          >
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.98 }}
+              onClick={() => setIsCartOpen(true)}
+              className="flex w-full items-center justify-between rounded-xl bg-[#1B6B3A] px-4 py-3 text-white shadow-lg"
+            >
+              <div className="flex items-center gap-2.5 text-left">
+                <ShoppingBag className="h-5 w-5" />
+                <div>
+                  <p className="text-xs font-semibold text-emerald-100">
+                    {cartCount} {cartCount === 1 ? 'pack' : 'packs'} • {formatWeight(cartWeight)}
+                  </p>
+                  <p className="text-sm font-extrabold tabular-nums">
+                    {STORE_CONFIG.currencySymbol}
+                    {cartTotal.toLocaleString('en-IN')}
+                  </p>
+                </div>
+              </div>
+              <span className="flex items-center gap-1 rounded-lg bg-[#25D366] px-3 py-1.5 text-xs font-extrabold text-slate-950">
+                <MessageCircle className="h-4 w-4" />
+                Order on WhatsApp
+              </span>
+            </motion.button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Order Placed Confirmation Toast */}
+      <AnimatePresence>
+        {orderPlacedToast && (
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 24, scale: 0.95 }}
+            className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2.5 rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-xl"
+          >
+            <CheckCircle2 className="h-5 w-5 text-[#25D366]" />
+            <span>{t.orderSuccessToast}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Cart & WhatsApp Checkout Drawer */}
+      <CartDrawer
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+        mode={mode}
+        lines={resolvedLines}
+        onUpdateQty={handleUpdateQty}
+        onClearCart={handleClearModeCart}
+        onOrderPlaced={handleOrderPlaced}
+        storeConfig={storeConfig}
+        lang={lang}
+        t={t}
+      />
+
+      {/* Owner / Admin Catalog Manager */}
+      <AdminPanel
+        isOpen={isAdminOpen}
+        onClose={() => setIsAdminOpen(false)}
+        vegetables={vegetables}
+        onSaveVegetables={setVegetables}
+        onResetDefaults={() => {
+          localStorage.removeItem(CATALOG_STORAGE_KEY);
+          localStorage.removeItem(STORE_SETTINGS_KEY);
+          setVegetables(VEGETABLES);
+          setStoreConfig(STORE_CONFIG);
+        }}
+        storeConfig={storeConfig}
+        onSaveStoreConfig={setStoreConfig}
+        orderHistory={orderHistory}
+        onClearOrderHistory={() => setOrderHistory([])}
+        onLoadDemoOrders={handleLoadDemoOrders}
+      />
+
+      {/* Interactive "How to Order" Video Walkthrough */}
+      <HowToOrderVideo lang={lang} t={t} />
+
+      {/* CEO & Direct Customer Care */}
+      <CeoSupportSection t={t} />
+
+      {/* Scroll to Top Button */}
+      <AnimatePresence>
+        {showScrollTop && (
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, scale: 0.7 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.7 }}
+            whileHover={{ scale: 1.08 }}
+            whileTap={{ scale: 0.92 }}
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            aria-label="Scroll to top"
+            className="fixed right-5 bottom-20 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-slate-900 text-white shadow-lg hover:bg-slate-800 sm:bottom-6"
+          >
+            <ArrowUp className="h-5 w-5" />
+          </motion.button>
+        )}
+      </AnimatePresence>
+
+      {/* Static FAQ & Rate Assistant Chatbot */}
+      <StaticChatbot vegetables={vegetables} mode={mode} lang={lang} t={t} />
+
+      {/* Footer */}
+      <Footer
+        onSelectMode={setMode}
+        onOpenCart={() => setIsCartOpen(true)}
+        onOpenAdmin={() => setIsAdminOpen(true)}
+        t={t}
+      />
+    </div>
+  );
+}
+
+export default App;
