@@ -2,7 +2,7 @@ export type Language = 'en' | 'hi' | 'kn';
 
 export const LANGUAGE_OPTIONS: { code: Language; label: string; short: string }[] = [
   { code: 'en', label: 'English', short: 'EN' },
-  { code: 'hi', label: 'हिन्दी', short: 'हिं' },
+  { code: 'hi', label: 'हिन्दी', short: 'हिन्दी' },
   { code: 'kn', label: 'ಕನ್ನಡ', short: 'ಕನ್ನಡ' },
 ];
 
