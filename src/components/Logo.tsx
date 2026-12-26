@@ -12,12 +12,14 @@ export function Logo({
   subtitle = 'Fresh Farm & Mandi Direct',
 }: LogoProps) {
   return (
-    <div className="flex items-center gap-3">
+    <div className={`flex items-center ${compact ? 'gap-2 sm:gap-3' : 'gap-3'}`}>
       {/* Bespoke LuckyBasket SVG Emblem */}
       <motion.div
         whileHover={{ rotate: [0, -6, 6, 0], scale: 1.06 }}
         transition={{ duration: 0.4 }}
-        className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0F3D22] via-[#1B6B3A] to-emerald-500 p-2 shadow-md shadow-emerald-900/20 ring-2 ring-emerald-500/25"
+        className={`relative flex shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0F3D22] via-[#1B6B3A] to-emerald-500 shadow-md shadow-emerald-900/20 ring-2 ring-emerald-500/25 ${
+          compact ? 'h-9 w-9 p-1.5 sm:h-11 sm:w-11 sm:p-2' : 'h-11 w-11 p-2'
+        }`}
       >
         <svg
           viewBox="0 0 48 48"
@@ -70,7 +72,11 @@ export function Logo({
       {/* Wordmark */}
       <div>
         <div className="flex items-center gap-2">
-          <span className="text-xl font-extrabold tracking-tight leading-none text-slate-900 dark:text-white">
+          <span
+            className={`font-extrabold tracking-tight leading-none text-slate-900 dark:text-white ${
+              compact ? 'text-base sm:text-xl' : 'text-xl'
+            }`}
+          >
             Lucky
             <span className="bg-gradient-to-r from-[#1B6B3A] to-emerald-500 bg-clip-text text-transparent dark:from-emerald-400 dark:to-lime-300">
               Basket
@@ -82,7 +88,11 @@ export function Logo({
             </span>
           )}
         </div>
-        <p className="mt-1 text-[11px] font-medium tracking-wide text-slate-500 dark:text-slate-400">
+        <p
+          className={`mt-1 font-medium tracking-wide text-slate-500 dark:text-slate-400 ${
+            compact ? 'hidden text-[11px] sm:block' : 'text-[11px]'
+          }`}
+        >
           {subtitle}
         </p>
       </div>

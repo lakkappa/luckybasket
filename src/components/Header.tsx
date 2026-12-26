@@ -72,8 +72,8 @@ export function Header({
             <Logo compact farmDirectLabel={t.farmDirect} />
           </motion.a>
 
-          {/* Right Utility Controls */}
-          <div className="flex flex-wrap items-center justify-end gap-1.5 sm:order-3 sm:flex-nowrap sm:gap-2">
+          {/* Right Utility Controls (Pinned right on mobile & desktop, LB Admin at far right on mobile) */}
+          <div className="ml-auto flex items-center justify-end gap-1 sm:order-3 sm:ml-0 sm:flex-nowrap sm:gap-2">
             {/* Language Switcher (EN / हिं / ಕನ್ನಡ) */}
             <div
               className="flex items-center rounded-xl border border-slate-200 bg-white p-0.5 text-[10px] font-bold shadow-2xs sm:text-[11px] dark:border-slate-700 dark:bg-slate-800"
@@ -86,7 +86,7 @@ export function Header({
                   type="button"
                   onClick={() => onChangeLang(opt.code)}
                   title={opt.label}
-                  className={`rounded-lg px-1.5 py-1 transition sm:px-2 ${
+                  className={`rounded-lg px-1.5 py-0.5 transition sm:px-2 sm:py-1 ${
                     lang === opt.code
                       ? 'bg-[#1B6B3A] text-white shadow-2xs'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
@@ -114,7 +114,7 @@ export function Header({
               whileTap={{ scale: 0.9, rotate: 20 }}
               onClick={onToggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-2xs transition hover:border-emerald-300 sm:h-9 sm:w-9 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300"
+              className="flex h-7 w-7 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-2xs transition hover:border-emerald-300 sm:h-9 sm:w-9 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300"
             >
               {theme === 'dark' ? <Sun className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : <Moon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
             </motion.button>
@@ -125,13 +125,13 @@ export function Header({
               whileTap={{ scale: 0.95 }}
               onClick={onOpenAdmin}
               aria-label="LB Admin"
-              className={`flex h-8 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold shadow-2xs transition sm:h-9 sm:px-3 ${
+              className={`flex h-7 shrink-0 items-center gap-1 rounded-xl border px-2 text-[11px] font-bold shadow-2xs transition sm:h-9 sm:gap-1.5 sm:px-3 sm:text-xs ${
                 isAdminUnlocked
                   ? 'border-emerald-300 bg-emerald-50 text-[#1B6B3A] dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
                   : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-500'
               }`}
             >
-              <Settings className="h-3.5 w-3.5 text-[#1B6B3A] dark:text-emerald-400" />
+              <Settings className="h-3 w-3 text-[#1B6B3A] sm:h-3.5 sm:w-3.5 dark:text-emerald-400" />
               <span>LB Admin</span>
               {isAdminUnlocked && (
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" title="LB Admin Logged In" />
