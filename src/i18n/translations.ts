@@ -37,6 +37,7 @@ export interface Translations {
   farmDirect: string;
   homeRetail: string;
   vegMarketBulk: string;
+  smartAgri: string;
   support: string;
   admin: string;
   cart: string;
@@ -156,6 +157,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     farmDirect: 'Farm Direct',
     homeRetail: 'Home Retail',
     vegMarketBulk: 'Veg Market / Bulk',
+    smartAgri: 'Smart Agriculture',
     support: 'Support',
     admin: 'Admin',
     cart: 'Cart',
@@ -319,6 +321,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     farmDirect: 'सीधे खेत से',
     homeRetail: 'होम रिटेल',
     vegMarketBulk: 'सब्जी मंडी / थोक',
+    smartAgri: 'स्मार्ट कृषि',
     support: 'सहायता',
     admin: 'एडमिन',
     cart: 'कार्ट',
@@ -482,6 +485,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     farmDirect: 'ನೇರವಾಗಿ ತೋಟದಿಂದ',
     homeRetail: 'ಮನೆ ರೀಟೇಲ್',
     vegMarketBulk: 'ತರಕಾರಿ ಮಾರುಕಟ್ಟೆ / ಸಗಟು',
+    smartAgri: 'ಸ್ಮಾರ್ಟ್ ಕೃಷಿ',
     support: 'ಸಹಾಯ',
     admin: 'ಅಡ್ಮಿನ್',
     cart: 'ಕಾರ್ಟ್',

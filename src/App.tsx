@@ -16,10 +16,11 @@ import {
   X,
 } from 'lucide-react';
 import { AdminPanel } from './components/AdminPanel';
+import { SmartAgricultureSuite } from './components/agriculture/SmartAgricultureSuite';
 import { CartDrawer } from './components/CartDrawer';
 import { CeoSupportSection } from './components/CeoSupportSection';
 import { Footer } from './components/Footer';
-import { Header } from './components/Header';
+import { Header, type AppView } from './components/Header';
 import { HowToOrderVideo } from './components/HowToOrderVideo';
 import { RateBoardTable } from './components/RateBoardTable';
 import { StaticChatbot } from './components/StaticChatbot';
@@ -60,6 +61,7 @@ function getCutoffCountdown(): string {
 
 export function App() {
   const [mode, setMode] = useState<OrderMode>('retail');
+  const [activeView, setActiveView] = useState<AppView>('retail');
   const [selectedCategory, setSelectedCategory] = useState<CategoryId>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [inStockOnly, setInStockOnly] = useState(false);
@@ -362,8 +364,13 @@ export function App() {
       </motion.div>
 
       <Header
-        mode={mode}
-        onModeChange={setMode}
+        activeView={activeView}
+        onViewChange={(view) => {
+          setActiveView(view);
+          if (view === 'retail' || view === 'wholesale') {
+            setMode(view);
+          }
+        }}
         cartCount={cartCount}
         cartTotal={cartTotal}
         onOpenCart={() => setIsCartOpen(true)}
@@ -376,6 +383,10 @@ export function App() {
       />
 
       <main className="mx-auto max-w-7xl px-3 pt-4 sm:px-6 sm:pt-6">
+        {activeView === 'agriculture' ? (
+          <SmartAgricultureSuite storeConfig={storeConfig} />
+        ) : (
+          <>
         {/* Hero Banner */}
         <motion.section
           key={mode}
@@ -764,11 +775,13 @@ export function App() {
             </AnimatePresence>
           </motion.section>
         )}
+          </>
+        )}
       </main>
 
       {/* Mobile Sticky Bottom Cart Bar */}
       <AnimatePresence>
-        {cartCount > 0 && (
+        {cartCount > 0 && activeView !== 'agriculture' && (
           <motion.div
             initial={{ y: 90, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -852,7 +865,7 @@ export function App() {
       />
 
       {/* Interactive "How to Order" Video Walkthrough */}
-      <HowToOrderVideo lang={lang} t={t} />
+      {activeView !== 'agriculture' && <HowToOrderVideo lang={lang} t={t} />}
 
       {/* CEO & Direct Customer Care */}
       <CeoSupportSection t={t} />
@@ -889,7 +902,10 @@ export function App() {
 
       {/* Footer */}
       <Footer
-        onSelectMode={setMode}
+        onSelectMode={(nextMode) => {
+          setMode(nextMode);
+          setActiveView(nextMode);
+        }}
         onOpenCart={() => setIsCartOpen(true)}
         onOpenAdmin={() => setIsAdminOpen(true)}
         t={t}

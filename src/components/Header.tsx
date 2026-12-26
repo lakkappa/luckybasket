@@ -5,6 +5,7 @@ import {
   Moon,
   Settings,
   ShoppingBag,
+  Sprout,
   Store,
   Sun,
 } from 'lucide-react';
@@ -13,9 +14,11 @@ import { LANGUAGE_OPTIONS, type Language, type Translations } from '../i18n/tran
 import type { OrderMode } from '../types/store';
 import { Logo } from './Logo';
 
+export type AppView = OrderMode | 'agriculture';
+
 interface HeaderProps {
-  mode: OrderMode;
-  onModeChange: (mode: OrderMode) => void;
+  activeView: AppView;
+  onViewChange: (view: AppView) => void;
   cartCount: number;
   cartTotal: number;
   onOpenCart: () => void;
@@ -28,8 +31,8 @@ interface HeaderProps {
 }
 
 export function Header({
-  mode,
-  onModeChange,
+  activeView,
+  onViewChange,
   cartCount,
   cartTotal,
   onOpenCart,
@@ -163,22 +166,22 @@ export function Header({
             </motion.button>
           </div>
 
-          {/* Segmented Mode Switcher: Full-Width 2-Col on Mobile, Centered Pill on Desktop */}
+          {/* Segmented Switcher: Home Retail | Veg Market / Bulk | Smart Agriculture */}
           <div
-            className="relative grid w-full grid-cols-2 items-center rounded-xl border border-slate-200/90 bg-slate-100/95 p-1 shadow-inner sm:order-2 sm:inline-grid sm:w-auto dark:border-slate-700/80 dark:bg-slate-800/95"
+            className="relative grid w-full grid-cols-3 items-center rounded-xl border border-slate-200/90 bg-slate-100/95 p-1 shadow-inner sm:order-2 sm:inline-grid sm:w-auto dark:border-slate-700/80 dark:bg-slate-800/95"
             role="group"
-            aria-label="Order Mode"
+            aria-label="Order Mode and Smart Agriculture"
           >
             <button
               type="button"
-              onClick={() => onModeChange('retail')}
-              className={`relative z-10 flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-sm ${
-                mode === 'retail'
+              onClick={() => onViewChange('retail')}
+              className={`relative z-10 flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold transition-colors sm:rounded-xl sm:px-3 sm:py-2 sm:text-xs ${
+                activeView === 'retail'
                   ? 'text-[#1B6B3A] dark:text-emerald-300'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
-              {mode === 'retail' && (
+              {activeView === 'retail' && (
                 <motion.span
                   layoutId="mode-pill"
                   transition={{ type: 'spring', stiffness: 420, damping: 32 }}
@@ -191,14 +194,14 @@ export function Header({
 
             <button
               type="button"
-              onClick={() => onModeChange('wholesale')}
-              className={`relative z-10 flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-sm ${
-                mode === 'wholesale'
+              onClick={() => onViewChange('wholesale')}
+              className={`relative z-10 flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold transition-colors sm:rounded-xl sm:px-3 sm:py-2 sm:text-xs ${
+                activeView === 'wholesale'
                   ? 'text-white'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
-              {mode === 'wholesale' && (
+              {activeView === 'wholesale' && (
                 <motion.span
                   layoutId="mode-pill"
                   transition={{ type: 'spring', stiffness: 420, damping: 32 }}
@@ -207,6 +210,26 @@ export function Header({
               )}
               <Store className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{t.vegMarketBulk}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onViewChange('agriculture')}
+              className={`relative z-10 flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold transition-colors sm:rounded-xl sm:px-3 sm:py-2 sm:text-xs ${
+                activeView === 'agriculture'
+                  ? 'text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              }`}
+            >
+              {activeView === 'agriculture' && (
+                <motion.span
+                  layoutId="mode-pill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 -z-10 rounded-lg bg-gradient-to-r from-[#0F3D22] to-teal-600 shadow-sm sm:rounded-xl"
+                />
+              )}
+              <Sprout className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{t.smartAgri}</span>
             </button>
           </div>
         </div>
