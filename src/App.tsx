@@ -152,7 +152,11 @@ export function App() {
   const [storeConfig, setStoreConfig] = useState<StoreConfig>(() => {
     try {
       const saved = localStorage.getItem(STORE_SETTINGS_KEY);
-      return saved ? { ...STORE_CONFIG, ...(JSON.parse(saved) as Partial<StoreConfig>) } : STORE_CONFIG;
+      if (!saved) return STORE_CONFIG;
+      const parsed = JSON.parse(saved) as Partial<StoreConfig>;
+      const migratedPin =
+        !parsed.adminPin || parsed.adminPin === '4760' ? STORE_CONFIG.adminPin : parsed.adminPin;
+      return { ...STORE_CONFIG, ...parsed, adminPin: migratedPin };
     } catch {
       return STORE_CONFIG;
     }

@@ -467,8 +467,8 @@ export function AdminPanel({
                   Default PIN is{' '}
                   <span className="font-bold text-slate-700 dark:text-slate-200">
                     {STORE_CONFIG.adminPin}
-                  </span>{' '}
-                  (last 4 digits of owner mobile).
+                  </span>
+                  .
                 </p>
                 <input
                   type="password"
