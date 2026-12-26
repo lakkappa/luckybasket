@@ -453,10 +453,10 @@ export function AdminPanel({
                 </div>
                 <div className="min-w-0">
                   <h2 className="truncate text-sm font-extrabold text-slate-900 sm:text-lg dark:text-white">
-                    {storeConfig.storeName} — Admin
+                    LB Admin
                   </h2>
                   <p className="hidden text-xs text-slate-500 sm:block dark:text-slate-400">
-                    Manage daily prices, stock availability, broadcasts &amp; store settings
+                    Manage daily prices, Smart Agriculture, sales reports &amp; store settings
                   </p>
                 </div>
               </div>
@@ -501,7 +501,7 @@ export function AdminPanel({
                         Owner Control Center
                       </span>
                       <h3 className="mt-4 text-2xl font-extrabold leading-tight">
-                        {storeConfig.storeName} Admin &amp; Smart Farm
+                        LB Admin &amp; Smart Farm
                       </h3>
                       <p className="mt-2 text-xs leading-relaxed text-slate-200">
                         Enter your security PIN to manage daily vegetable rates, stock status, Gmail sales reports, and Smart Agriculture farm plots.
