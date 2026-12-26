@@ -17,7 +17,7 @@ export interface CropRecord {
   acres: number;
   sowingDate: string;
   harvestDate: string;
-  stage: 'Sowing' | 'Growing' | 'Flowering' | 'Ready' | 'Harvested';
+  stage: 'Sowing' | 'Growing' | 'Flowering' | 'Ready' | 'Harvested' | 'Closed';
   expectedYieldKg: number;
 }
 

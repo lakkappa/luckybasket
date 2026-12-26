@@ -19,6 +19,7 @@ import {
   TrendingDown,
   TrendingUp,
   Users,
+  X,
   Download,
 } from 'lucide-react';
 import { DEFAULT_AGRICULTURE_DATA } from '../../config/agricultureDefaults';
@@ -58,6 +59,7 @@ const MODULES: { id: AgriModuleId; label: string; short: string; icon: typeof La
 
 export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProps) {
   const [activeModule, setActiveModule] = useState<AgriModuleId>('dashboard');
+  const [showDashAddCrop, setShowDashAddCrop] = useState(false);
   const [data, setData] = useState<AgricultureData>(() => {
     try {
       const saved = localStorage.getItem(AGRI_STORAGE_KEY);
@@ -78,8 +80,9 @@ export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProp
   const currency = storeConfig.currencySymbol;
 
   // Derived Totals
-  const uniqueFields = new Set(data.crops.map((c) => c.field)).size;
-  const totalAcres = data.crops.reduce((s, c) => s + c.acres, 0);
+  const activeCrops = data.crops.filter((c) => c.stage !== 'Closed');
+  const uniqueFields = new Set(activeCrops.map((c) => c.field)).size;
+  const totalAcres = activeCrops.reduce((s, c) => s + c.acres, 0);
   const pendingTasksCount = data.tasks.filter((t) => t.status !== 'Done').length;
   const totalExpenses = data.expenses.reduce((s, e) => s + e.amount, 0);
   const totalIncome = data.incomes.reduce((s, i) => s + i.amount, 0);
@@ -171,6 +174,18 @@ export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProp
     };
     setData((d) => ({ ...d, crops: [item, ...d.crops] }));
     setCropForm({ ...cropForm, name: '', field: '', harvestDate: '' });
+    setShowDashAddCrop(false);
+  };
+
+  const toggleCloseCrop = (id: string) => {
+    setData((d) => ({
+      ...d,
+      crops: d.crops.map((c) =>
+        c.id === id
+          ? { ...c, stage: c.stage === 'Closed' ? 'Growing' : 'Closed' }
+          : c,
+      ),
+    }));
   };
 
   const cycleCropStage = (id: string) => {
@@ -464,7 +479,7 @@ export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProp
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {[
               { label: 'Total Fields', val: `${uniqueFields} (${totalAcres} ac)`, mod: 'crops' as AgriModuleId, tone: 'bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200' },
-              { label: 'Active Crops', val: `${data.crops.length}`, mod: 'crops' as AgriModuleId, tone: 'bg-lime-50 text-lime-900 dark:bg-lime-950/40 dark:text-lime-200' },
+              { label: 'Active Crops', val: `${activeCrops.length}`, mod: 'crops' as AgriModuleId, tone: 'bg-lime-50 text-lime-900 dark:bg-lime-950/40 dark:text-lime-200' },
               { label: 'Pending Tasks', val: `${pendingTasksCount}`, mod: 'tasks' as AgriModuleId, tone: 'bg-amber-50 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200' },
               { label: 'Workers Present', val: `${presentWorkers}/${data.workers.length}`, mod: 'labour' as AgriModuleId, tone: 'bg-sky-50 text-sky-900 dark:bg-sky-950/40 dark:text-sky-200' },
               { label: 'Total Expenses', val: `${currency}${totalExpenses.toLocaleString('en-IN')}`, mod: 'expenses' as AgriModuleId, tone: 'bg-rose-50 text-rose-900 dark:bg-rose-950/40 dark:text-rose-200' },
@@ -484,6 +499,169 @@ export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProp
                 </p>
               </button>
             ))}
+          </div>
+
+          {/* Quick Crops Manager Directly on Farmer Dashboard */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-bold">
+                  Farm Plots &amp; Active Crops ({totalAcres} Acres)
+                </h3>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Add a new crop or close completed crop cycles right from your dashboard
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowDashAddCrop((v) => !v)}
+                className={`inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                  showDashAddCrop
+                    ? 'border border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                    : 'bg-[#1B6B3A] text-white hover:bg-[#14522C]'
+                }`}
+              >
+                {showDashAddCrop ? (
+                  <>
+                    <X className="h-3.5 w-3.5" /> Close Form
+                  </>
+                ) : (
+                  <>
+                    <Plus className="h-3.5 w-3.5" /> Add Crop
+                  </>
+                )}
+              </button>
+            </div>
+
+            {showDashAddCrop && (
+              <form
+                onSubmit={addCrop}
+                className="mb-4 grid grid-cols-2 gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-3 sm:grid-cols-6 dark:border-emerald-900/60 dark:bg-emerald-950/30"
+              >
+                <input
+                  type="text"
+                  required
+                  placeholder="Crop Name * (e.g., Sugar Cane)"
+                  value={cropForm.name}
+                  onChange={(e) => setCropForm({ ...cropForm, name: e.target.value })}
+                  className="col-span-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900"
+                />
+                <input
+                  type="text"
+                  required
+                  placeholder="Plot / Field *"
+                  value={cropForm.field}
+                  onChange={(e) => setCropForm({ ...cropForm, field: e.target.value })}
+                  className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900"
+                />
+                <input
+                  type="number"
+                  step="0.5"
+                  placeholder="Acres"
+                  value={cropForm.acres}
+                  onChange={(e) => setCropForm({ ...cropForm, acres: e.target.value })}
+                  className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900"
+                />
+                <input
+                  type="date"
+                  title="Sowing Date"
+                  value={cropForm.sowingDate}
+                  onChange={(e) => setCropForm({ ...cropForm, sowingDate: e.target.value })}
+                  className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900"
+                />
+                <input
+                  type="date"
+                  title="Harvest Date"
+                  value={cropForm.harvestDate}
+                  onChange={(e) => setCropForm({ ...cropForm, harvestDate: e.target.value })}
+                  className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900"
+                />
+                <div className="col-span-2 flex gap-2 sm:col-span-6">
+                  <button
+                    type="submit"
+                    className="flex-1 rounded-xl bg-[#1B6B3A] px-4 py-2 text-xs font-bold text-white hover:bg-[#14522C]"
+                  >
+                    Save Crop to Dashboard
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowDashAddCrop(false)}
+                    className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {data.crops.map((c) => {
+                const isClosed = c.stage === 'Closed';
+                return (
+                  <div
+                    key={`dash-crop-${c.id}`}
+                    className={`flex flex-col justify-between rounded-2xl border p-3 text-xs transition ${
+                      isClosed
+                        ? 'border-slate-200 bg-slate-100/70 opacity-70 dark:border-slate-800 dark:bg-slate-800/30'
+                        : 'border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-800/50'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className={`text-sm font-extrabold ${isClosed ? 'line-through' : ''}`}>
+                          {c.name}
+                        </p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {c.field} • {c.acres} acres
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => cycleCropStage(c.id)}
+                        className={`rounded-lg px-2 py-0.5 text-[10px] font-bold ${
+                          isClosed
+                            ? 'bg-slate-300 text-slate-700'
+                            : 'bg-emerald-100 text-emerald-900'
+                        }`}
+                      >
+                        {c.stage}
+                      </button>
+                    </div>
+                    <div className="mt-2.5 flex items-center justify-between border-t border-slate-200 pt-2 dark:border-slate-700">
+                      <span className="text-[11px] text-slate-500">
+                        Harvest: {c.harvestDate}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => toggleCloseCrop(c.id)}
+                          className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                            isClosed
+                              ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                              : 'bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/50 dark:text-rose-300'
+                          }`}
+                        >
+                          {isClosed ? 'Reopen' : 'Close Crop'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setData((d) => ({
+                              ...d,
+                              crops: d.crops.filter((x) => x.id !== c.id),
+                            }))
+                          }
+                          aria-label={`Delete ${c.name}`}
+                          className="rounded-lg p-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
