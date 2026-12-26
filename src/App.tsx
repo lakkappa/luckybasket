@@ -72,6 +72,7 @@ export function App() {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isAdminOpen, setIsAdminOpen] = useState(false);
+  const [isAdminUnlocked, setIsAdminUnlocked] = useState(false);
   const [orderPlacedToast, setOrderPlacedToast] = useState(false);
 
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
@@ -375,6 +376,7 @@ export function App() {
         cartTotal={cartTotal}
         onOpenCart={() => setIsCartOpen(true)}
         onOpenAdmin={() => setIsAdminOpen(true)}
+        isAdminUnlocked={isAdminUnlocked}
         theme={theme}
         onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
         lang={lang}
@@ -383,8 +385,31 @@ export function App() {
       />
 
       <main className="mx-auto max-w-7xl px-3 pt-4 sm:px-6 sm:pt-6">
-        {activeView === 'agriculture' ? (
-          <SmartAgricultureSuite storeConfig={storeConfig} />
+        {activeView === 'agriculture' && isAdminUnlocked ? (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-4 py-2.5 text-xs dark:border-emerald-900/60 dark:bg-emerald-950/40">
+              <span className="font-bold text-emerald-950 dark:text-emerald-200">
+                Admin Full-Screen View — Smart Agriculture
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsAdminOpen(true)}
+                  className="rounded-xl bg-[#1B6B3A] px-3 py-1.5 font-bold text-white hover:bg-[#14522C]"
+                >
+                  Open Admin Tabs
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveView(mode)}
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                >
+                  Back to Store
+                </button>
+              </div>
+            </div>
+            <SmartAgricultureSuite storeConfig={storeConfig} />
+          </div>
         ) : (
           <>
         {/* Hero Banner */}
@@ -849,6 +874,18 @@ export function App() {
       <AdminPanel
         isOpen={isAdminOpen}
         onClose={() => setIsAdminOpen(false)}
+        unlocked={isAdminUnlocked}
+        onUnlock={() => setIsAdminUnlocked(true)}
+        onLock={() => {
+          setIsAdminUnlocked(false);
+          if (activeView === 'agriculture') {
+            setActiveView(mode);
+          }
+        }}
+        onOpenFullAgriculture={() => {
+          setActiveView('agriculture');
+          setIsAdminOpen(false);
+        }}
         vegetables={vegetables}
         onSaveVegetables={setVegetables}
         onResetDefaults={() => {

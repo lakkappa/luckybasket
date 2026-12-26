@@ -17,11 +17,14 @@ import {
   Search,
   Settings,
   ShieldCheck,
+  Sprout,
+  Maximize2,
   Trash2,
   Upload,
   X,
 } from 'lucide-react';
 import { CATEGORIES, STORE_CONFIG } from '../config/storeConfig';
+import { SmartAgricultureSuite } from './agriculture/SmartAgricultureSuite';
 import type {
   CategoryId,
   OrderRecord,
@@ -35,11 +38,15 @@ import {
   getWhatsAppUrl,
 } from '../utils/whatsapp';
 
-type AdminTab = 'overview' | 'sales' | 'catalog' | 'broadcast' | 'settings';
+type AdminTab = 'overview' | 'sales' | 'catalog' | 'broadcast' | 'settings' | 'agriculture';
 
 interface AdminPanelProps {
   isOpen: boolean;
   onClose: () => void;
+  unlocked: boolean;
+  onUnlock: () => void;
+  onLock: () => void;
+  onOpenFullAgriculture: () => void;
   vegetables: VegetableItem[];
   onSaveVegetables: (next: VegetableItem[]) => void;
   onResetDefaults: () => void;
@@ -75,6 +82,10 @@ const EMPTY_FORM: VegetableItem = {
 export function AdminPanel({
   isOpen,
   onClose,
+  unlocked,
+  onUnlock,
+  onLock,
+  onOpenFullAgriculture,
   vegetables,
   onSaveVegetables,
   onResetDefaults,
@@ -84,7 +95,6 @@ export function AdminPanel({
   onClearOrderHistory,
   onLoadDemoOrders,
 }: AdminPanelProps) {
-  const [unlocked, setUnlocked] = useState(false);
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
@@ -236,7 +246,8 @@ export function AdminPanel({
   const handleUnlock = (e: React.FormEvent) => {
     e.preventDefault();
     if (pinInput.trim() === storeConfig.adminPin) {
-      setUnlocked(true);
+      onUnlock();
+      setPinInput('');
       setPinError('');
     } else {
       setPinError('Incorrect PIN. Please try again.');
@@ -378,6 +389,7 @@ export function AdminPanel({
     { id: 'catalog', label: 'Catalog & Stock', shortLabel: 'Catalog', icon: Package },
     { id: 'broadcast', label: 'WhatsApp Broadcast', shortLabel: 'Broadcast', icon: Megaphone },
     { id: 'settings', label: 'Store Settings', shortLabel: 'Settings', icon: Settings },
+    { id: 'agriculture', label: 'Smart Agriculture', shortLabel: 'Smart Agri', icon: Sprout },
   ];
 
   return (
@@ -415,14 +427,29 @@ export function AdminPanel({
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close admin panel"
-                className="rounded-xl p-2 text-slate-500 hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700"
-              >
-                <X className="h-5 w-5" />
-              </button>
+              <div className="flex items-center gap-1.5">
+                {unlocked && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingItem(null);
+                      onLock();
+                    }}
+                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                  >
+                    <Lock className="h-3 w-3" />
+                    <span>Lock</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close admin panel"
+                  className="rounded-xl p-2 text-slate-500 hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
             </div>
 
             {!unlocked ? (
@@ -1356,6 +1383,25 @@ export function AdminPanel({
                       )}
                     </div>
                   </form>
+                ) : activeTab === 'agriculture' ? (
+                  /* TAB 6: Smart Agriculture Suite (Admin Only) */
+                  <div className="flex-1 space-y-3 overflow-y-auto p-3.5 sm:p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+                      <div className="flex items-center gap-2 text-xs font-bold text-emerald-950 dark:text-emerald-200">
+                        <Sprout className="h-4 w-4 text-[#1B6B3A] dark:text-emerald-400" />
+                        <span>Smart Agriculture — Farm &amp; Crop Operations</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={onOpenFullAgriculture}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#1B6B3A] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#14522C]"
+                      >
+                        <Maximize2 className="h-3.5 w-3.5" />
+                        Open Full Page
+                      </button>
+                    </div>
+                    <SmartAgricultureSuite storeConfig={storeConfig} />
+                  </div>
                 ) : (
                   /* TAB 2: Full Catalog & Stock Manager */
                   <div className="flex flex-1 flex-col overflow-hidden">

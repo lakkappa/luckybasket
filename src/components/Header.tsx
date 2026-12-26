@@ -5,7 +5,6 @@ import {
   Moon,
   Settings,
   ShoppingBag,
-  Sprout,
   Store,
   Sun,
 } from 'lucide-react';
@@ -23,6 +22,7 @@ interface HeaderProps {
   cartTotal: number;
   onOpenCart: () => void;
   onOpenAdmin: () => void;
+  isAdminUnlocked?: boolean;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   lang: Language;
@@ -37,6 +37,7 @@ export function Header({
   cartTotal,
   onOpenCart,
   onOpenAdmin,
+  isAdminUnlocked = false,
   theme,
   onToggleTheme,
   lang,
@@ -124,10 +125,17 @@ export function Header({
               whileTap={{ scale: 0.95 }}
               onClick={onOpenAdmin}
               aria-label={t.admin}
-              className="flex h-8 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-emerald-300 hover:bg-emerald-50/60 sm:h-9 sm:px-3 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-500"
+              className={`flex h-8 items-center gap-1 rounded-xl border px-2.5 text-xs font-semibold shadow-2xs transition sm:h-9 sm:px-3 ${
+                isAdminUnlocked
+                  ? 'border-emerald-300 bg-emerald-50 text-[#1B6B3A] dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-500'
+              }`}
             >
               <Settings className="h-3.5 w-3.5 text-[#1B6B3A] dark:text-emerald-400" />
               <span className="hidden xs:inline sm:inline">{t.admin}</span>
+              {isAdminUnlocked && (
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" title="Admin Logged In" />
+              )}
             </motion.button>
 
             <motion.button
@@ -166,16 +174,16 @@ export function Header({
             </motion.button>
           </div>
 
-          {/* Segmented Switcher: Home Retail | Veg Market / Bulk | Smart Agriculture */}
+          {/* Segmented Switcher: Home Retail | Veg Market / Bulk */}
           <div
-            className="relative grid w-full grid-cols-3 items-center rounded-xl border border-slate-200/90 bg-slate-100/95 p-1 shadow-inner sm:order-2 sm:inline-grid sm:w-auto dark:border-slate-700/80 dark:bg-slate-800/95"
+            className="relative grid w-full grid-cols-2 items-center rounded-xl border border-slate-200/90 bg-slate-100/95 p-1 shadow-inner sm:order-2 sm:inline-grid sm:w-auto dark:border-slate-700/80 dark:bg-slate-800/95"
             role="group"
-            aria-label="Order Mode and Smart Agriculture"
+            aria-label="Order Mode"
           >
             <button
               type="button"
               onClick={() => onViewChange('retail')}
-              className={`relative z-10 flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold transition-colors sm:rounded-xl sm:px-3 sm:py-2 sm:text-xs ${
+              className={`relative z-10 flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors sm:rounded-xl sm:px-4 sm:py-2 sm:text-xs ${
                 activeView === 'retail'
                   ? 'text-[#1B6B3A] dark:text-emerald-300'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
@@ -195,7 +203,7 @@ export function Header({
             <button
               type="button"
               onClick={() => onViewChange('wholesale')}
-              className={`relative z-10 flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold transition-colors sm:rounded-xl sm:px-3 sm:py-2 sm:text-xs ${
+              className={`relative z-10 flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors sm:rounded-xl sm:px-4 sm:py-2 sm:text-xs ${
                 activeView === 'wholesale'
                   ? 'text-white'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
@@ -210,26 +218,6 @@ export function Header({
               )}
               <Store className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{t.vegMarketBulk}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onViewChange('agriculture')}
-              className={`relative z-10 flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold transition-colors sm:rounded-xl sm:px-3 sm:py-2 sm:text-xs ${
-                activeView === 'agriculture'
-                  ? 'text-white'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-              }`}
-            >
-              {activeView === 'agriculture' && (
-                <motion.span
-                  layoutId="mode-pill"
-                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  className="absolute inset-0 -z-10 rounded-lg bg-gradient-to-r from-[#0F3D22] to-teal-600 shadow-sm sm:rounded-xl"
-                />
-              )}
-              <Sprout className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">{t.smartAgri}</span>
             </button>
           </div>
         </div>
