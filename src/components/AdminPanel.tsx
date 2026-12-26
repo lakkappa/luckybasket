@@ -486,8 +486,15 @@ export function AdminPanel({
             </div>
 
             {!unlocked ? (
-              <div className="flex flex-1 items-center justify-center overflow-y-auto bg-gradient-to-br from-slate-50 via-white to-emerald-50/40 p-4 sm:p-8 dark:from-slate-950 dark:via-slate-900 dark:to-slate-900">
-                <div className="grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xl lg:grid-cols-12 dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex flex-1 items-start justify-center overflow-y-auto bg-gradient-to-br from-slate-50 via-white to-emerald-50/40 p-3 sm:items-center sm:p-8 dark:from-slate-950 dark:via-slate-900 dark:to-slate-900">
+                <div className="my-auto grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xl sm:rounded-3xl lg:grid-cols-12 dark:border-slate-800 dark:bg-slate-900">
+                  {/* Compact Mobile Summary Strip */}
+                  <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-slate-900 via-indigo-950 to-teal-900 px-4 py-3 text-xs text-white lg:hidden">
+                    <span className="font-extrabold">LB Admin Security</span>
+                    <span className="rounded-lg bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
+                      {vegetables.length} Items • 10 Farm Modules
+                    </span>
+                  </div>
                   {/* Left Interactive Overview Panel */}
                   <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-900 via-indigo-950 to-teal-900 p-7 text-white lg:col-span-5 lg:flex">
                     <motion.div
@@ -737,7 +744,7 @@ export function AdminPanel({
                   /* Add / Edit Vegetable Form */
                   <form
                     onSubmit={handleSaveForm}
-                    className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5"
+                    className="flex-1 space-y-4 overflow-y-auto p-3.5 sm:space-y-5 sm:p-6"
                   >
                     <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
                       <h3 className="text-base font-bold text-slate-900 dark:text-white">
@@ -1397,7 +1404,7 @@ export function AdminPanel({
                   </div>
                 ) : activeTab === 'broadcast' ? (
                   /* TAB 3: WhatsApp Morning Rate Broadcast */
-                  <div className="flex-1 overflow-y-auto p-5 space-y-4">
+                  <div className="flex-1 space-y-4 overflow-y-auto p-3.5 sm:p-5">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <h3 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -1664,14 +1671,14 @@ export function AdminPanel({
                               key={item.id}
                               className="flex flex-col gap-2.5 py-3 sm:flex-row sm:items-center sm:justify-between"
                             >
-                              <div className="flex items-center gap-3">
+                              <div className="flex min-w-0 items-center gap-3">
                                 <img
                                   src={item.image}
                                   alt={item.name}
-                                  className="h-12 w-14 rounded-xl border border-slate-200 object-cover dark:border-slate-700"
+                                  className="h-12 w-14 shrink-0 rounded-xl border border-slate-200 object-cover dark:border-slate-700"
                                 />
-                                <div>
-                                  <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                                <div className="min-w-0">
+                                  <p className="truncate text-sm font-bold text-slate-900 dark:text-slate-100">
                                     {item.name}
                                   </p>
                                   <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -1683,7 +1690,7 @@ export function AdminPanel({
                                 </div>
                               </div>
 
-                              <div className="flex items-center gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
                                 <button
                                   type="button"
                                   onClick={() => toggleSoldOut(item.id)}

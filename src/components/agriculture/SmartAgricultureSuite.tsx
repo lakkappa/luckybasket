@@ -1161,7 +1161,7 @@ export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProp
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {data.tasks.map((task) => (
               <div key={task.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs">
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className="font-bold">{task.title}</p>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     {task.field} • {task.assignedTo} • Due: {task.dueDate}
@@ -1249,7 +1249,7 @@ export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProp
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {data.workers.map((w) => (
               <div key={w.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs">
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className="font-bold">{w.name} — <span className="font-medium text-slate-500">{w.role}</span></p>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     Wage: {currency}{w.dailyWage}/day {w.phone ? `• 📞 ${w.phone}` : ''}
@@ -1486,7 +1486,7 @@ export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProp
               placeholder="Next Time"
               value={irrForm.nextTime}
               onChange={(e) => setIrrForm({ ...irrForm, nextTime: e.target.value })}
-              className="rounded-xl border border-slate-300 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+              className="col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:col-span-1 dark:border-slate-700 dark:bg-slate-800"
             />
             <button
               type="submit"
@@ -1608,7 +1608,7 @@ export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProp
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {data.fertilizers.map((f) => (
               <div key={f.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs">
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className="font-bold">
                     {f.fertilizerName} — <span className="text-[#1B6B3A] dark:text-emerald-400">{f.crop}</span> ({f.field})
                   </p>

@@ -345,7 +345,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#FAF8F5] via-[#F3F5F9] to-[#F6F2EA] pb-24 transition-colors duration-300 sm:pb-12 dark:from-slate-950 dark:via-[#0F172A] dark:to-[#111827] dark:text-slate-100">
+    <div className="min-h-screen overflow-x-hidden bg-gradient-to-br from-[#FAF8F5] via-[#F3F5F9] to-[#F6F2EA] pb-24 transition-colors duration-300 sm:pb-12 dark:from-slate-950 dark:via-[#0F172A] dark:to-[#111827] dark:text-slate-100">
       {/* Morning Harvest Cutoff Bar */}
       <motion.div
         initial={{ y: -28, opacity: 0 }}
