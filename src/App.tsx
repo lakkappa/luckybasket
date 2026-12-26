@@ -345,13 +345,13 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAF8] pb-24 transition-colors duration-300 sm:pb-12 dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-screen bg-gradient-to-br from-[#FAF8F5] via-[#F3F5F9] to-[#F6F2EA] pb-24 transition-colors duration-300 sm:pb-12 dark:from-slate-950 dark:via-[#0F172A] dark:to-[#111827] dark:text-slate-100">
       {/* Morning Harvest Cutoff Bar */}
       <motion.div
         initial={{ y: -28, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.35, ease: 'easeOut' }}
-        className="bg-slate-900 px-3 py-1.5 text-center text-[11px] font-medium text-white sm:px-4 sm:text-xs dark:bg-emerald-950"
+        className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 px-3 py-1.5 text-center text-[11px] font-medium text-white sm:px-4 sm:text-xs"
       >
         <span className="inline-flex flex-wrap items-center justify-center gap-1.5">
           <motion.span
@@ -424,15 +424,15 @@ export function App() {
           transition={{ duration: 0.35, ease: 'easeOut' }}
           className={`relative overflow-hidden rounded-2xl p-4 text-white shadow-md sm:rounded-3xl sm:p-8 ${
             mode === 'wholesale'
-              ? 'bg-gradient-to-br from-amber-800 via-amber-700 to-amber-600'
-              : 'bg-gradient-to-br from-[#14522C] via-[#1B6B3A] to-emerald-600'
+              ? 'bg-gradient-to-br from-amber-900 via-orange-800 to-amber-700'
+              : 'bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#134E4A]'
           }`}
         >
           {/* Decorative Ambient Glow */}
           <motion.div
-            animate={{ scale: [1, 1.08, 1], opacity: [0.16, 0.24, 0.16] }}
+            animate={{ scale: [1, 1.08, 1], opacity: [0.18, 0.28, 0.18] }}
             transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-            className="pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full bg-white blur-3xl"
+            className="pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full bg-amber-300/40 blur-3xl"
           />
 
           <div className="relative z-10 grid grid-cols-1 items-center gap-6 lg:grid-cols-12">

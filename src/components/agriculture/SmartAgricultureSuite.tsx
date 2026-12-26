@@ -528,18 +528,18 @@ export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProp
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0F3D22] via-[#1B6B3A] to-teal-700 p-4 text-white shadow-md sm:rounded-3xl sm:p-6"
+        className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-teal-800 p-4 text-white shadow-md sm:rounded-3xl sm:p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold">
-              <Sprout className="h-3.5 w-3.5 text-emerald-300" />
+              <Sprout className="h-3.5 w-3.5 text-amber-300" />
               Smart Agriculture Operations Suite
             </span>
             <h2 className="mt-2 text-xl font-extrabold sm:text-3xl">
               Daily Farm, Crop, Labour &amp; Expense Tracker
             </h2>
-            <p className="mt-1 text-xs text-emerald-100 sm:text-sm">
+            <p className="mt-1 text-xs text-slate-200 sm:text-sm">
               Built for farmers &amp; agricultural teams — manage fields, irrigation, equipment, mandi prices &amp; monthly profit in one place.
             </p>
           </div>
