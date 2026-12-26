@@ -5,7 +5,6 @@ import {
   Moon,
   Settings,
   ShoppingBag,
-  Sprout,
   Store,
   Sun,
 } from 'lucide-react';
@@ -175,16 +174,16 @@ export function Header({
             </motion.button>
           </div>
 
-          {/* Segmented Switcher: Home Retail | Veg Market / Bulk | Smart Agriculture */}
+          {/* Segmented Switcher: Home Retail | Veg Market / Bulk */}
           <div
-            className="relative grid w-full grid-cols-3 items-center rounded-xl border border-slate-200/90 bg-slate-100/95 p-1 shadow-inner sm:order-2 sm:inline-grid sm:w-auto dark:border-slate-700/80 dark:bg-slate-800/95"
+            className="relative grid w-full grid-cols-2 items-center rounded-xl border border-slate-200/90 bg-slate-100/95 p-1 shadow-inner sm:order-2 sm:inline-grid sm:w-auto dark:border-slate-700/80 dark:bg-slate-800/95"
             role="group"
-            aria-label="Order Mode and Smart Agriculture"
+            aria-label="Order Mode"
           >
             <button
               type="button"
               onClick={() => onViewChange('retail')}
-              className={`relative z-10 flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold transition-colors sm:rounded-xl sm:px-3 sm:py-2 sm:text-xs ${
+              className={`relative z-10 flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors sm:rounded-xl sm:px-4 sm:py-2 sm:text-xs ${
                 activeView === 'retail'
                   ? 'text-[#1B6B3A] dark:text-emerald-300'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
@@ -204,7 +203,7 @@ export function Header({
             <button
               type="button"
               onClick={() => onViewChange('wholesale')}
-              className={`relative z-10 flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold transition-colors sm:rounded-xl sm:px-3 sm:py-2 sm:text-xs ${
+              className={`relative z-10 flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors sm:rounded-xl sm:px-4 sm:py-2 sm:text-xs ${
                 activeView === 'wholesale'
                   ? 'text-white'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
@@ -219,26 +218,6 @@ export function Header({
               )}
               <Store className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{t.vegMarketBulk}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onViewChange('agriculture')}
-              className={`relative z-10 flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold transition-colors sm:rounded-xl sm:px-3 sm:py-2 sm:text-xs ${
-                activeView === 'agriculture'
-                  ? 'text-white'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-              }`}
-            >
-              {activeView === 'agriculture' && (
-                <motion.span
-                  layoutId="mode-pill"
-                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  className="absolute inset-0 -z-10 rounded-lg bg-gradient-to-r from-[#0F3D22] to-teal-600 shadow-sm sm:rounded-xl"
-                />
-              )}
-              <Sprout className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">{t.smartAgri}</span>
             </button>
           </div>
         </div>
