@@ -40,6 +40,13 @@ import { getWhatsAppUrl } from '../../utils/whatsapp';
 
 const AGRI_STORAGE_KEY = 'luckybasket_agri_data_v2';
 
+function getOneYearLater(dateStr: string): string {
+  const base = dateStr ? new Date(`${dateStr}T00:00:00`) : new Date();
+  if (Number.isNaN(base.getTime())) return dateStr;
+  base.setFullYear(base.getFullYear() + 1);
+  return base.toISOString().slice(0, 10);
+}
+
 interface SmartAgricultureSuiteProps {
   storeConfig: StoreConfig;
 }
@@ -60,6 +67,13 @@ const MODULES: { id: AgriModuleId; label: string; short: string; icon: typeof La
 export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProps) {
   const [activeModule, setActiveModule] = useState<AgriModuleId>('dashboard');
   const [showDashAddCrop, setShowDashAddCrop] = useState(false);
+  const [summaryPeriod, setSummaryPeriod] = useState<'yearly' | 'monthly'>('yearly');
+  const [selectedYear, setSelectedYear] = useState<string>(() =>
+    String(new Date().getFullYear()),
+  );
+  const [selectedMonth, setSelectedMonth] = useState<string>(() =>
+    new Date().toISOString().slice(0, 7),
+  );
   const [data, setData] = useState<AgricultureData>(() => {
     try {
       const saved = localStorage.getItem(AGRI_STORAGE_KEY);
@@ -79,14 +93,39 @@ export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProp
 
   const currency = storeConfig.currencySymbol;
 
-  // Derived Totals
+  const availableYears = Array.from(
+    new Set([
+      String(new Date().getFullYear()),
+      ...data.expenses.map((e) => e.date.slice(0, 4)).filter(Boolean),
+      ...data.incomes.map((i) => i.date.slice(0, 4)).filter(Boolean),
+      ...data.crops.flatMap((c) => [c.sowingDate.slice(0, 4), c.harvestDate.slice(0, 4)]).filter(Boolean),
+    ]),
+  ).sort((a, b) => b.localeCompare(a));
+
+  const matchesPeriod = (dateStr: string) =>
+    summaryPeriod === 'yearly'
+      ? dateStr.startsWith(selectedYear)
+      : dateStr.startsWith(selectedMonth);
+
+  const periodPrefix = summaryPeriod === 'yearly' ? `${selectedYear} Yearly` : `${selectedMonth} Monthly`;
+
+  // Derived Totals (Period-aware for Yearly / Monthly Reporting & Dashboard)
   const activeCrops = data.crops.filter((c) => c.stage !== 'Closed');
+  const harvestedCrops = data.crops.filter(
+    (c) => c.stage === 'Harvested' || c.stage === 'Closed',
+  );
+  const periodCrops = data.crops.filter(
+    (c) => matchesPeriod(c.harvestDate) || matchesPeriod(c.sowingDate),
+  );
   const uniqueFields = new Set(activeCrops.map((c) => c.field)).size;
   const totalAcres = activeCrops.reduce((s, c) => s + c.acres, 0);
   const pendingTasksCount = data.tasks.filter((t) => t.status !== 'Done').length;
-  const totalExpenses = data.expenses.reduce((s, e) => s + e.amount, 0);
-  const totalIncome = data.incomes.reduce((s, i) => s + i.amount, 0);
+  const periodExpensesList = data.expenses.filter((e) => matchesPeriod(e.date));
+  const periodIncomesList = data.incomes.filter((i) => matchesPeriod(i.date));
+  const totalExpenses = periodExpensesList.reduce((s, e) => s + e.amount, 0);
+  const totalIncome = periodIncomesList.reduce((s, i) => s + i.amount, 0);
   const netBalance = totalIncome - totalExpenses;
+  const totalHarvestedKg = periodIncomesList.reduce((s, i) => s + i.weightKg, 0);
   const presentWorkers = data.workers.filter((w) => w.attendance !== 'Absent').length;
   const todayWagePayable = data.workers.reduce((s, w) => {
     if (w.attendance === 'Present') return s + w.dailyWage;
@@ -168,7 +207,7 @@ export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProp
       field: cropForm.field.trim(),
       acres: Number(cropForm.acres) || 1,
       sowingDate: cropForm.sowingDate,
-      harvestDate: cropForm.harvestDate || cropForm.sowingDate,
+      harvestDate: cropForm.harvestDate || getOneYearLater(cropForm.sowingDate),
       stage: 'Sowing',
       expectedYieldKg: Number(cropForm.expectedYieldKg) || 1000,
     };
@@ -368,19 +407,22 @@ export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProp
   };
 
   const emailAgriReport = () => {
-    const subject = `${storeConfig.storeName} Smart Agriculture Monthly Report`;
+    const subject = `${storeConfig.storeName} Smart Agriculture ${periodPrefix} Report`;
     const body = [
-      `${storeConfig.storeName} — Farm Operations & Financial Summary`,
+      `${storeConfig.storeName} — Farm Operations & ${periodPrefix} Summary`,
       `Date: ${new Date().toLocaleDateString('en-IN')}`,
       `==========================================`,
-      `Fields: ${uniqueFields} (${totalAcres} acres) | Active Crops: ${data.crops.length}`,
+      `Fields: ${uniqueFields} (${totalAcres} acres) | Active Crops: ${activeCrops.length} | Harvested/Closed: ${harvestedCrops.length}`,
       `Pending Tasks: ${pendingTasksCount} | Workers Present: ${presentWorkers}/${data.workers.length}`,
-      `Total Farm Income: ${currency}${totalIncome.toLocaleString('en-IN')}`,
-      `Total Farm Expenses: ${currency}${totalExpenses.toLocaleString('en-IN')}`,
-      `Net Farm Balance: ${currency}${netBalance.toLocaleString('en-IN')}`,
+      `${periodPrefix} Harvest Income: ${currency}${totalIncome.toLocaleString('en-IN')} (${totalHarvestedKg.toLocaleString('en-IN')} kg)`,
+      `${periodPrefix} Farm Expenses: ${currency}${totalExpenses.toLocaleString('en-IN')}`,
+      `${periodPrefix} Net Farm Balance: ${currency}${netBalance.toLocaleString('en-IN')}`,
       ``,
-      `CROP PRODUCTIVITY`,
-      ...data.crops.map((c) => `• ${c.name} (${c.field}, ${c.acres} ac) — ${c.stage} — Est. ${c.expectedYieldKg} kg`),
+      `CROP PRODUCTIVITY & YEARLY HARVEST SCHEDULE`,
+      ...data.crops.map(
+        (c) =>
+          `• ${c.name} (${c.field}, ${c.acres} ac) — ${c.stage} — Sowed ${c.sowingDate} -> Harvest ${c.harvestDate} — Est. ${c.expectedYieldKg} kg`,
+      ),
     ].join('\n');
 
     const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
@@ -391,18 +433,86 @@ export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProp
 
   const downloadAgriCsv = () => {
     const lines = [
-      'Type,Category/Crop,Title/Buyer,Amount,Date',
-      ...data.expenses.map((e) => `Expense,${e.category},"${e.title}",-${e.amount},${e.date}`),
-      ...data.incomes.map((i) => `Income,${i.crop},"${i.buyer}",${i.amount},${i.date}`),
+      `Period,Type,Category/Crop,Title/Buyer,Amount,Date`,
+      ...periodExpensesList.map(
+        (e) => `${periodPrefix},Expense,${e.category},"${e.title}",-${e.amount},${e.date}`,
+      ),
+      ...periodIncomesList.map(
+        (i) => `${periodPrefix},Income,${i.crop},"${i.buyer}",${i.amount},${i.date}`,
+      ),
     ];
     const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `smart-agriculture-report-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `smart-agriculture-${summaryPeriod}-${
+      summaryPeriod === 'yearly' ? selectedYear : selectedMonth
+    }.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
+
+  const renderPeriodSwitcher = () => (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200/80 bg-emerald-50/70 px-3.5 py-2.5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+      <div className="flex items-center gap-2 text-xs font-bold text-emerald-950 dark:text-emerald-200">
+        <CalendarCheck className="h-4 w-4 text-[#1B6B3A] dark:text-emerald-400" />
+        <span>
+          {summaryPeriod === 'yearly'
+            ? `Yearly Farm Summary (${selectedYear} — Harvest Once/Year Cycle)`
+            : `Monthly Farm Summary (${selectedMonth})`}
+        </span>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="inline-flex rounded-xl border border-emerald-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-900">
+          <button
+            type="button"
+            onClick={() => setSummaryPeriod('yearly')}
+            className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+              summaryPeriod === 'yearly'
+                ? 'bg-[#1B6B3A] text-white'
+                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+            }`}
+          >
+            Yearly
+          </button>
+          <button
+            type="button"
+            onClick={() => setSummaryPeriod('monthly')}
+            className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+              summaryPeriod === 'monthly'
+                ? 'bg-[#1B6B3A] text-white'
+                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+            }`}
+          >
+            Monthly
+          </button>
+        </div>
+
+        {summaryPeriod === 'yearly' ? (
+          <select
+            aria-label="Select Report Year"
+            value={selectedYear}
+            onChange={(e) => setSelectedYear(e.target.value)}
+            className="rounded-xl border border-emerald-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+          >
+            {availableYears.map((yr) => (
+              <option key={yr} value={yr}>
+                Year {yr}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <input
+            type="month"
+            aria-label="Select Report Month"
+            value={selectedMonth}
+            onChange={(e) => setSelectedMonth(e.target.value)}
+            className="rounded-xl border border-emerald-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+          />
+        )}
+      </div>
+    </div>
+  );
 
   const expenseCategories: FarmExpense['category'][] = [
     'Seeds',
@@ -476,14 +586,16 @@ export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProp
           animate={{ opacity: 1, y: 0 }}
           className="space-y-5"
         >
+          {renderPeriodSwitcher()}
+
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {[
               { label: 'Total Fields', val: `${uniqueFields} (${totalAcres} ac)`, mod: 'crops' as AgriModuleId, tone: 'bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200' },
-              { label: 'Active Crops', val: `${activeCrops.length}`, mod: 'crops' as AgriModuleId, tone: 'bg-lime-50 text-lime-900 dark:bg-lime-950/40 dark:text-lime-200' },
+              { label: 'Active / Harvested', val: `${activeCrops.length} / ${harvestedCrops.length}`, mod: 'crops' as AgriModuleId, tone: 'bg-lime-50 text-lime-900 dark:bg-lime-950/40 dark:text-lime-200' },
               { label: 'Pending Tasks', val: `${pendingTasksCount}`, mod: 'tasks' as AgriModuleId, tone: 'bg-amber-50 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200' },
               { label: 'Workers Present', val: `${presentWorkers}/${data.workers.length}`, mod: 'labour' as AgriModuleId, tone: 'bg-sky-50 text-sky-900 dark:bg-sky-950/40 dark:text-sky-200' },
-              { label: 'Total Expenses', val: `${currency}${totalExpenses.toLocaleString('en-IN')}`, mod: 'expenses' as AgriModuleId, tone: 'bg-rose-50 text-rose-900 dark:bg-rose-950/40 dark:text-rose-200' },
-              { label: 'Net Balance', val: `${currency}${netBalance.toLocaleString('en-IN')}`, mod: 'reports' as AgriModuleId, tone: 'bg-[#1B6B3A] text-white' },
+              { label: `${summaryPeriod === 'yearly' ? `${selectedYear} Expenses` : 'Monthly Expenses'}`, val: `${currency}${totalExpenses.toLocaleString('en-IN')}`, mod: 'expenses' as AgriModuleId, tone: 'bg-rose-50 text-rose-900 dark:bg-rose-950/40 dark:text-rose-200' },
+              { label: `${summaryPeriod === 'yearly' ? `${selectedYear} Net Profit` : 'Monthly Balance'}`, val: `${currency}${netBalance.toLocaleString('en-IN')}`, mod: 'reports' as AgriModuleId, tone: 'bg-[#1B6B3A] text-white' },
             ].map((kpi) => (
               <button
                 key={kpi.label}
@@ -1460,9 +1572,13 @@ export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProp
         <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-base font-extrabold">Monthly Expenses, Income &amp; Productivity</h3>
+              <h3 className="text-base font-extrabold">
+                {summaryPeriod === 'yearly'
+                  ? `Yearly Harvest, Expenses & Profit (${selectedYear})`
+                  : `Monthly Harvest, Expenses & Profit (${selectedMonth})`}
+              </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Log crop harvest sales and export your full farm report to Gmail or CSV
+                Switch between Yearly (annual once-a-year crop cycle) and Monthly farm totals, then export to Gmail or CSV
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -1485,23 +1601,40 @@ export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProp
             </div>
           </div>
 
+          {renderPeriodSwitcher()}
+
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="rounded-2xl bg-emerald-50 p-4 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200">
-              <p className="text-xs font-semibold">Monthly Harvest Income</p>
+              <p className="text-xs font-semibold">
+                {summaryPeriod === 'yearly' ? `${selectedYear} Harvest Income` : 'Monthly Harvest Income'}
+              </p>
               <p className="mt-1 text-2xl font-extrabold tabular-nums">
                 {currency}{totalIncome.toLocaleString('en-IN')}
               </p>
+              <p className="mt-1 text-[11px] opacity-80">
+                Harvested Weight: {totalHarvestedKg.toLocaleString('en-IN')} kg
+              </p>
             </div>
             <div className="rounded-2xl bg-rose-50 p-4 text-rose-900 dark:bg-rose-950/50 dark:text-rose-200">
-              <p className="text-xs font-semibold">Monthly Farm Expenses</p>
+              <p className="text-xs font-semibold">
+                {summaryPeriod === 'yearly' ? `${selectedYear} Farm Expenses` : 'Monthly Farm Expenses'}
+              </p>
               <p className="mt-1 text-2xl font-extrabold tabular-nums">
                 {currency}{totalExpenses.toLocaleString('en-IN')}
               </p>
+              <p className="mt-1 text-[11px] opacity-80">
+                {periodExpensesList.length} expense entries in period
+              </p>
             </div>
             <div className="rounded-2xl bg-slate-900 p-4 text-white dark:bg-emerald-700">
-              <p className="text-xs font-semibold opacity-80">Net Profit / Balance</p>
+              <p className="text-xs font-semibold opacity-80">
+                {summaryPeriod === 'yearly' ? `${selectedYear} Net Profit` : 'Monthly Net Balance'}
+              </p>
               <p className="mt-1 text-2xl font-extrabold tabular-nums">
                 {currency}{netBalance.toLocaleString('en-IN')}
+              </p>
+              <p className="mt-1 text-[11px] opacity-80">
+                {periodCrops.length} crops active/harvesting in {summaryPeriod === 'yearly' ? selectedYear : selectedMonth}
               </p>
             </div>
           </div>
@@ -1546,13 +1679,52 @@ export function SmartAgricultureSuite({ storeConfig }: SmartAgricultureSuiteProp
             </button>
           </form>
 
+          {/* Harvested & Yearly Crop Productivity Summary */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <h4 className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                Yearly Once Crop &amp; Harvest Schedule ({periodCrops.length} in period)
+              </h4>
+              <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                Harvested/Closed: {harvestedCrops.length}
+              </span>
+            </div>
+            {periodCrops.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-slate-200 px-3 py-3 text-xs text-slate-500 dark:border-slate-800">
+                No crop sowing or harvest dates match {summaryPeriod === 'yearly' ? selectedYear : selectedMonth}. Switch period or view all plots on Farmer Dashboard.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {periodCrops.map((c) => (
+                  <div
+                    key={`rep-crop-${c.id}`}
+                    className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-800/50"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold">{c.name}</span>
+                      <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-900">
+                        {c.stage}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                      {c.field} • {c.acres} ac • Est. {c.expectedYieldKg.toLocaleString('en-IN')} kg
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                      Sowed {c.sowingDate} → Harvest {c.harvestDate}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
           {/* Expense Breakdown Bars */}
           <div className="space-y-2.5">
             <h4 className="text-xs font-bold uppercase tracking-wide text-slate-500">
-              Expense Breakdown by Category
+              {summaryPeriod === 'yearly' ? `${selectedYear} Yearly` : `${selectedMonth} Monthly`} Expense Breakdown by Category
             </h4>
             {expenseCategories.map((cat) => {
-              const catSum = data.expenses
+              const catSum = periodExpensesList
                 .filter((e) => e.category === cat)
                 .reduce((s, e) => s + e.amount, 0);
               const pct = totalExpenses > 0 ? Math.round((catSum / totalExpenses) * 100) : 0;
