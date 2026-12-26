@@ -389,7 +389,7 @@ export function AdminPanel({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-3 backdrop-blur-xs sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-0 backdrop-blur-xs sm:p-6"
         >
           <motion.div
             key="admin-modal"
@@ -398,19 +398,19 @@ export function AdminPanel({
             exit={{ opacity: 0, scale: 0.96, y: 16 }}
             transition={{ type: 'spring', stiffness: 360, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl dark:bg-slate-900 dark:text-slate-100"
+            className="flex h-[100dvh] w-full max-w-5xl flex-col overflow-hidden rounded-none bg-white shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-3xl dark:bg-slate-900 dark:text-slate-100"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-800 dark:bg-slate-800/70">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#14522C] to-emerald-600 text-white shadow-xs">
+            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-3.5 py-3 sm:px-5 sm:py-4 dark:border-slate-800 dark:bg-slate-800/70">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#14522C] to-emerald-600 text-white shadow-xs sm:h-10 sm:w-10">
                   <ShieldCheck className="h-5 w-5" />
                 </div>
-                <div>
-                  <h2 className="text-base font-extrabold text-slate-900 sm:text-lg dark:text-white">
-                    {storeConfig.storeName} — Admin Console
+                <div className="min-w-0">
+                  <h2 className="truncate text-sm font-extrabold text-slate-900 sm:text-lg dark:text-white">
+                    {storeConfig.storeName} — Admin
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="hidden text-xs text-slate-500 sm:block dark:text-slate-400">
                     Manage daily prices, stock availability, broadcasts &amp; store settings
                   </p>
                 </div>
@@ -466,7 +466,7 @@ export function AdminPanel({
             ) : (
               <>
                 {/* Navigation Tabs */}
-                <div className="flex gap-1.5 overflow-x-auto border-b border-slate-200 bg-white px-5 py-2.5 dark:border-slate-800 dark:bg-slate-900">
+                <div className="flex gap-1.5 overflow-x-auto border-b border-slate-200 bg-white px-3 py-2 sm:px-5 sm:py-2.5 dark:border-slate-800 dark:bg-slate-900">
                   {tabs.map((t) => {
                     const active = activeTab === t.id && !editingItem;
                     return (
@@ -477,7 +477,7 @@ export function AdminPanel({
                           setEditingItem(null);
                           setActiveTab(t.id);
                         }}
-                        className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                        className={`flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-bold transition sm:px-3.5 sm:py-2 sm:text-xs ${
                           active
                             ? 'bg-[#1B6B3A] text-white shadow-xs'
                             : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
@@ -782,7 +782,84 @@ export function AdminPanel({
                         </button>
                       </div>
 
-                      <div className="overflow-x-auto">
+                      {/* Mobile Stacked Price & Stock Cards (No horizontal scroll) */}
+                      <div className="divide-y divide-slate-100 sm:hidden dark:divide-slate-800">
+                        {vegetables.map((v) => {
+                          const rPack = v.retailPacks[0];
+                          const wPack = v.wholesalePacks[0];
+                          return (
+                            <div key={`mob-ov-${v.id}`} className="space-y-2.5 p-3">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                                  {v.name}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => toggleSoldOut(v.id)}
+                                  className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                                    v.inStock
+                                      ? 'bg-emerald-50 text-emerald-700'
+                                      : 'bg-red-600 text-white'
+                                  }`}
+                                >
+                                  {v.inStock ? 'In Stock' : 'Sold Out'}
+                                </button>
+                              </div>
+                              <div className="grid grid-cols-2 gap-2 text-xs">
+                                {rPack && (
+                                  <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-2 dark:border-slate-700 dark:bg-slate-800/60">
+                                    <span className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                                      Retail / {rPack.label}
+                                    </span>
+                                    <div className="mt-1 flex items-center gap-1">
+                                      <span>{storeConfig.currencySymbol}</span>
+                                      <input
+                                        type="number"
+                                        min="1"
+                                        value={rPack.price}
+                                        onChange={(e) =>
+                                          handleQuickPriceChange(
+                                            v.id,
+                                            'retailPacks',
+                                            Number(e.target.value),
+                                          )
+                                        }
+                                        className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold tabular-nums dark:border-slate-600 dark:bg-slate-900"
+                                      />
+                                    </div>
+                                  </label>
+                                )}
+                                {wPack && (
+                                  <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-2 dark:border-slate-700 dark:bg-slate-800/60">
+                                    <span className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                                      Bulk / {wPack.label}
+                                    </span>
+                                    <div className="mt-1 flex items-center gap-1">
+                                      <span>{storeConfig.currencySymbol}</span>
+                                      <input
+                                        type="number"
+                                        min="1"
+                                        value={wPack.price}
+                                        onChange={(e) =>
+                                          handleQuickPriceChange(
+                                            v.id,
+                                            'wholesalePacks',
+                                            Number(e.target.value),
+                                          )
+                                        }
+                                        className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold tabular-nums dark:border-slate-600 dark:bg-slate-900"
+                                      />
+                                    </div>
+                                  </label>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Desktop Table */}
+                      <div className="hidden overflow-x-auto sm:block">
                         <table className="w-full min-w-[600px] text-left text-xs">
                           <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-bold uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400">
                             <tr>
@@ -1009,7 +1086,31 @@ export function AdminPanel({
                               Clear Sales Log
                             </button>
                           </div>
-                          <div className="overflow-x-auto">
+                          {/* Mobile Stacked Sales Cards */}
+                          <div className="divide-y divide-slate-100 sm:hidden dark:divide-slate-800">
+                            {productSalesRows.map((row) => (
+                              <div key={`mob-sale-${row.name}`} className="p-3 text-xs space-y-1">
+                                <div className="flex items-center justify-between">
+                                  <span className="font-bold text-slate-900 dark:text-slate-100">
+                                    {row.name}
+                                  </span>
+                                  <span className="font-extrabold text-[#1B6B3A] tabular-nums dark:text-emerald-400">
+                                    {storeConfig.currencySymbol}
+                                    {row.totalRev.toLocaleString('en-IN')}
+                                  </span>
+                                </div>
+                                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                  {row.packs} packs • {formatWeight(row.weightKg)} • Retail:{' '}
+                                  {storeConfig.currencySymbol}
+                                  {row.retailRev} • Bulk: {storeConfig.currencySymbol}
+                                  {row.wholesaleRev}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+
+                          {/* Desktop Sales Table */}
+                          <div className="hidden overflow-x-auto sm:block">
                             <table className="w-full min-w-[540px] text-left text-xs">
                               <thead className="border-b border-slate-200 bg-slate-50/60 text-[11px] font-bold uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400">
                                 <tr>
@@ -1257,8 +1358,8 @@ export function AdminPanel({
                 ) : (
                   /* TAB 2: Full Catalog & Stock Manager */
                   <div className="flex flex-1 flex-col overflow-hidden">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5 dark:border-slate-800">
-                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <div className="flex flex-col gap-2.5 border-b border-slate-100 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-3.5 dark:border-slate-800">
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs sm:gap-2">
                         <span className="rounded-lg bg-slate-100 px-2.5 py-1 font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                           Total: {vegetables.length}
                         </span>
@@ -1270,29 +1371,29 @@ export function AdminPanel({
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2">
-                        <div className="relative">
+                      <div className="flex items-center gap-2">
+                        <div className="relative flex-1 sm:flex-none">
                           <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                           <input
                             type="search"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Filter items..."
-                            className="w-44 rounded-xl border border-slate-200 bg-white py-1.5 pr-3 pl-8 text-xs text-slate-900 outline-none focus:border-[#1B6B3A] dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                            className="w-full rounded-xl border border-slate-200 bg-white py-1.5 pr-3 pl-8 text-xs text-slate-900 outline-none focus:border-[#1B6B3A] sm:w-44 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                           />
                         </div>
                         <button
                           type="button"
                           onClick={startAddNew}
-                          className="flex items-center gap-1.5 rounded-xl bg-[#1B6B3A] px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#14522C]"
+                          className="flex shrink-0 items-center gap-1 rounded-xl bg-[#1B6B3A] px-3 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#14522C]"
                         >
                           <Plus className="h-3.5 w-3.5" />
-                          Add New Item
+                          <span>Add Item</span>
                         </button>
                       </div>
                     </div>
 
-                    <div className="flex-1 overflow-y-auto px-5 py-3">
+                    <div className="flex-1 overflow-y-auto px-3.5 py-2 sm:px-5 sm:py-3">
                       <div className="divide-y divide-slate-100 dark:divide-slate-800">
                         {filtered.map((item) => {
                           const retailSample = item.retailPacks[0];
@@ -1300,7 +1401,7 @@ export function AdminPanel({
                           return (
                             <div
                               key={item.id}
-                              className="flex flex-wrap items-center justify-between gap-3 py-3"
+                              className="flex flex-col gap-2.5 py-3 sm:flex-row sm:items-center sm:justify-between"
                             >
                               <div className="flex items-center gap-3">
                                 <img
@@ -1360,15 +1461,15 @@ export function AdminPanel({
 
                 {/* Footer Bar */}
                 {!editingItem && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
-                    <span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 sm:px-5 sm:py-3 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
+                    <span className="hidden sm:inline">
                       Changes save automatically in this browser. Export JSON to update{' '}
                       <code className="rounded bg-slate-200/70 px-1 py-0.5 text-[11px] dark:bg-slate-700">
                         storeConfig.ts
                       </code>
                       .
                     </span>
-                    <div className="flex items-center gap-2">
+                    <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
                       <button
                         type="button"
                         onClick={handleCopyConfig}
