@@ -37,7 +37,7 @@ import type {
 import { formatWeight, getPacksForMode, resolveCartLines } from './utils/whatsapp';
 
 const STORAGE_KEY = 'harvestlink_whatsapp_cart_v1';
-const CATALOG_STORAGE_KEY = 'luckybasket_catalog_v2';
+const CATALOG_STORAGE_KEY = 'luckybasket_catalog_v3';
 const STORE_SETTINGS_KEY = 'luckybasket_store_settings_v1';
 const LAST_ORDER_KEY = 'luckybasket_last_order_v1';
 const ORDER_HISTORY_KEY = 'luckybasket_order_history_v1';
