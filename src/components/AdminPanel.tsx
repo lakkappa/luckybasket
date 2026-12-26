@@ -385,11 +385,11 @@ export function AdminPanel({
 
   const tabs: { id: AdminTab; label: string; shortLabel: string; icon: typeof BarChart3 }[] = [
     { id: 'overview', label: 'Overview & Quick Prices', shortLabel: 'Prices', icon: BarChart3 },
+    { id: 'agriculture', label: 'Smart Agriculture', shortLabel: 'Smart Agri', icon: Sprout },
     { id: 'sales', label: 'Sales & Email Report', shortLabel: 'Sales', icon: FileSpreadsheet },
     { id: 'catalog', label: 'Catalog & Stock', shortLabel: 'Catalog', icon: Package },
     { id: 'broadcast', label: 'WhatsApp Broadcast', shortLabel: 'Broadcast', icon: Megaphone },
     { id: 'settings', label: 'Store Settings', shortLabel: 'Settings', icon: Settings },
-    { id: 'agriculture', label: 'Smart Agriculture', shortLabel: 'Smart Agri', icon: Sprout },
   ];
 
   return (
@@ -401,7 +401,7 @@ export function AdminPanel({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-0 backdrop-blur-xs sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-0 backdrop-blur-xs sm:p-3 lg:p-4"
         >
           <motion.div
             key="admin-modal"
@@ -410,7 +410,7 @@ export function AdminPanel({
             exit={{ opacity: 0, scale: 0.96, y: 16 }}
             transition={{ type: 'spring', stiffness: 360, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
-            className="flex h-[100dvh] w-full max-w-5xl flex-col overflow-hidden rounded-none bg-white shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-3xl dark:bg-slate-900 dark:text-slate-100"
+            className="flex h-[100dvh] w-full max-w-7xl flex-col overflow-hidden rounded-none bg-white shadow-2xl sm:h-[94dvh] sm:max-h-[96dvh] sm:rounded-3xl dark:bg-slate-900 dark:text-slate-100"
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-3.5 py-3 sm:px-5 sm:py-4 dark:border-slate-800 dark:bg-slate-800/70">
@@ -492,7 +492,7 @@ export function AdminPanel({
               </form>
             ) : (
               <>
-                {/* Navigation Tabs — All 5 Visible Without Horizontal Scrolling */}
+                {/* Navigation Tabs — All 6 Visible Without Horizontal Scrolling */}
                 <div className="grid grid-cols-3 gap-1.5 border-b border-slate-200 bg-white px-3 py-2 sm:flex sm:flex-wrap sm:px-5 sm:py-2.5 dark:border-slate-800 dark:bg-slate-900">
                   {tabs.map((t) => {
                     const active = activeTab === t.id && !editingItem;
