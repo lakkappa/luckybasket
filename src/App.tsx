@@ -690,7 +690,6 @@ export function App() {
                       <img
                         src={cat.image}
                         alt={t.categories[cat.id] ?? cat.label}
-                        loading="lazy"
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
                       />
                     </div>

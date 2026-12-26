@@ -73,7 +73,6 @@ export function VegetableCard({
           <motion.img
             src={product.image}
             alt={displayName}
-            loading="lazy"
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
           <span
