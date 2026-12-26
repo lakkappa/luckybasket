@@ -385,29 +385,31 @@ export function App() {
       />
 
       <main className="mx-auto max-w-7xl px-3 pt-4 sm:px-6 sm:pt-6">
-        {activeView === 'agriculture' && isAdminUnlocked ? (
+        {activeView === 'agriculture' ? (
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-4 py-2.5 text-xs dark:border-emerald-900/60 dark:bg-emerald-950/40">
-              <span className="font-bold text-emerald-950 dark:text-emerald-200">
-                Admin Full-Screen View — Smart Agriculture
-              </span>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsAdminOpen(true)}
-                  className="rounded-xl bg-[#1B6B3A] px-3 py-1.5 font-bold text-white hover:bg-[#14522C]"
-                >
-                  Open Admin Tabs
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveView(mode)}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                >
-                  Back to Store
-                </button>
+            {isAdminUnlocked && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-4 py-2.5 text-xs dark:border-emerald-900/60 dark:bg-emerald-950/40">
+                <span className="font-bold text-emerald-950 dark:text-emerald-200">
+                  Admin Full-Screen View — Smart Agriculture
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsAdminOpen(true)}
+                    className="rounded-xl bg-[#1B6B3A] px-3 py-1.5 font-bold text-white hover:bg-[#14522C]"
+                  >
+                    Open Admin Tabs
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveView(mode)}
+                    className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  >
+                    Back to Store
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
             <SmartAgricultureSuite storeConfig={storeConfig} />
           </div>
         ) : (
