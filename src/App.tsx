@@ -22,6 +22,7 @@ import { CeoSupportSection } from './components/CeoSupportSection';
 import { Footer } from './components/Footer';
 import { Header, type AppView } from './components/Header';
 import { HowToOrderVideo } from './components/HowToOrderVideo';
+import { InstallAppBanner } from './components/InstallAppBanner';
 import { RateBoardTable } from './components/RateBoardTable';
 import { StaticChatbot } from './components/StaticChatbot';
 import { VegetableCard } from './components/VegetableCard';
@@ -389,6 +390,7 @@ export function App() {
       />
 
       <main className="mx-auto max-w-7xl px-3 pt-4 sm:px-6 sm:pt-6">
+        <InstallAppBanner />
         {activeView === 'agriculture' ? (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-200/80 bg-white/90 px-4 py-2.5 text-xs shadow-2xs dark:border-slate-800 dark:bg-slate-900">

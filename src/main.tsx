@@ -8,3 +8,10 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 );
+
+const isCapacitorNative = Boolean((window as Window & { Capacitor?: unknown }).Capacitor);
+if (import.meta.env.PROD && !isCapacitorNative && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => undefined);
+  });
+}
