@@ -96,20 +96,37 @@ export function getWhatsAppUrl(
   return `https://wa.me/${cleanNumber}?text=${encodeURIComponent(message)}`;
 }
 
+export type UpiAppScheme = 'upi' | 'gpay' | 'phonepe' | 'paytm';
+
 export function getUpiPaymentUrl(
   amount: number,
   upiId: string = STORE_CONFIG.upiId,
   payeeName: string = STORE_CONFIG.storeName,
   note: string = 'LuckyBasket Vegetable Order',
+  options?: { includeAmount?: boolean; scheme?: UpiAppScheme },
 ): string {
-  const params = new URLSearchParams({
-    pa: upiId.trim(),
-    pn: payeeName,
-    am: amount.toFixed(2),
-    cu: 'INR',
-    tn: note,
-  });
-  return `upi://pay?${params.toString()}`;
+  const cleanPa = upiId.trim().replace(/\s+/g, '');
+  const parts = [
+    `pa=${cleanPa}`,
+    `pn=${encodeURIComponent(payeeName.trim())}`,
+    `cu=INR`,
+    `tn=${encodeURIComponent(note.trim())}`,
+  ];
+  if (options?.includeAmount && amount > 0) {
+    parts.splice(2, 0, `am=${amount.toFixed(2)}`);
+  }
+
+  const query = parts.join('&');
+  switch (options?.scheme) {
+    case 'gpay':
+      return `tez://upi/pay?${query}`;
+    case 'phonepe':
+      return `phonepe://pay?${query}`;
+    case 'paytm':
+      return `paytmmp://pay?${query}`;
+    default:
+      return `upi://pay?${query}`;
+  }
 }
 
 export function buildRateListWhatsAppMessage(
