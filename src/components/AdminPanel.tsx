@@ -446,7 +446,7 @@ export function AdminPanel({
             className="flex h-[100dvh] w-full max-w-7xl flex-col overflow-hidden rounded-none bg-white shadow-2xl sm:h-[94dvh] sm:max-h-[96dvh] sm:rounded-3xl dark:bg-slate-900 dark:text-slate-100"
           >
             {/* Header */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3.5 py-3 sm:px-5 sm:py-3.5 dark:border-slate-800 dark:bg-slate-800/70">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3.5 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-3 sm:px-5 sm:py-3.5 dark:border-slate-800 dark:bg-slate-800/70">
               <div className="flex min-w-0 items-center gap-2.5">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#14522C] to-emerald-600 text-white shadow-xs sm:h-10 sm:w-10">
                   <ShieldCheck className="h-5 w-5" />
@@ -1777,7 +1777,7 @@ export function AdminPanel({
 
                 {/* Footer Bar */}
                 {!editingItem && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 sm:px-5 sm:py-3 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-3.5 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] text-xs text-slate-500 sm:px-5 sm:py-3 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
                     <span className="hidden sm:inline">
                       Changes save automatically in this browser. Export JSON to update{' '}
                       <code className="rounded bg-slate-200/70 px-1 py-0.5 text-[11px] dark:bg-slate-700">

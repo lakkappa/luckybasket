@@ -12,6 +12,7 @@ const DISMISS_KEY = 'luckybasket_pwa_dismissed_v1';
 export function InstallAppBanner() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showIosGuide, setShowIosGuide] = useState(false);
+  const [isIosSafari, setIsIosSafari] = useState(true);
   const [dismissed, setDismissed] = useState(() => {
     try {
       return localStorage.getItem(DISMISS_KEY) === 'true';
@@ -35,10 +36,11 @@ export function InstallAppBanner() {
     }
 
     const ua = window.navigator.userAgent.toLowerCase();
-    const isIos = /iphone|ipad|ipod/.test(ua);
+    const isIos = /iphone|ipad|ipod/.test(ua) || (ua.includes('mac') && 'ontouchend' in document);
     const isSafari = /safari/.test(ua) && !/crios|fxios|edgios/.test(ua);
-    if (isIos && isSafari) {
+    if (isIos) {
       setShowIosGuide(true);
+      setIsIosSafari(isSafari);
     }
 
     const onBeforeInstall = (e: Event) => {
@@ -103,8 +105,17 @@ export function InstallAppBanner() {
                 </p>
               ) : (
                 <p className="flex flex-wrap items-center gap-1 text-[11px] text-slate-200">
-                  Tap <Share className="inline h-3.5 w-3.5 text-amber-300" /> <strong>Share</strong> →{' '}
-                  <strong>Add to Home Screen</strong> to install on iPhone/iPad.
+                  {isIosSafari ? (
+                    <>
+                      Tap <Share className="inline h-3.5 w-3.5 text-amber-300" /> <strong>Share</strong> →{' '}
+                      <strong>Add to Home Screen</strong> to install on iPhone/iPad.
+                    </>
+                  ) : (
+                    <>
+                      Open in <strong>Safari</strong> and tap <Share className="inline h-3.5 w-3.5 text-amber-300" />{' '}
+                      <strong>Share → Add to Home Screen</strong> to install on iPhone.
+                    </>
+                  )}
                 </p>
               )}
             </div>

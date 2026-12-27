@@ -544,7 +544,7 @@ export function CartDrawer({
 
             {/* Sticky Footer CTA */}
             {lines.length > 0 && (
-              <div className="border-t border-slate-200 bg-white px-5 py-4 space-y-2 dark:border-slate-800 dark:bg-slate-900">
+              <div className="space-y-2 border-t border-slate-200 bg-white px-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] dark:border-slate-800 dark:bg-slate-900">
                 <p className="text-center text-xs text-slate-500 dark:text-slate-400">
                   {t.orderSentTo}{' '}
                   <span className="font-bold text-slate-800 tabular-nums dark:text-slate-200">

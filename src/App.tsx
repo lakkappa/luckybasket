@@ -352,7 +352,7 @@ export function App() {
         initial={{ y: -28, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.35, ease: 'easeOut' }}
-        className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 px-3 py-1.5 text-center text-[11px] font-medium text-white sm:px-4 sm:text-xs"
+        className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 px-3 pt-[calc(0.375rem+env(safe-area-inset-top))] pb-1.5 text-center text-[11px] font-medium text-white sm:px-4 sm:text-xs"
       >
         <span className="inline-flex flex-wrap items-center justify-center gap-1.5">
           <motion.span
@@ -820,7 +820,7 @@ export function App() {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 90, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-            className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 p-3 backdrop-blur-md sm:hidden dark:border-slate-800 dark:bg-slate-900/95"
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md sm:hidden dark:border-slate-800 dark:bg-slate-900/95"
           >
             <motion.button
               type="button"
