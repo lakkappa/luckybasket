@@ -157,7 +157,12 @@ export function App() {
       const parsed = JSON.parse(saved) as Partial<StoreConfig>;
       const migratedPin =
         !parsed.adminPin || parsed.adminPin === '4760' ? STORE_CONFIG.adminPin : parsed.adminPin;
-      return { ...STORE_CONFIG, ...parsed, adminPin: migratedPin };
+      return {
+        ...STORE_CONFIG,
+        ...parsed,
+        adminPin: migratedPin,
+        upiQrImage: parsed.upiQrImage ?? STORE_CONFIG.upiQrImage,
+      };
     } catch {
       return STORE_CONFIG;
     }

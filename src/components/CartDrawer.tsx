@@ -4,11 +4,11 @@ import { QRCodeSVG } from 'qrcode.react';
 import {
   Check,
   Copy,
+  Download,
   MessageCircle,
   Minus,
   Plus,
   ShoppingBag,
-  Smartphone,
   Trash2,
   X,
 } from 'lucide-react';
@@ -81,38 +81,12 @@ export function CartDrawer({
       : storeConfig.retailMinOrder;
   const belowMinOrder = subtotal > 0 && subtotal < minOrder;
 
-  const isIosDevice =
-    typeof navigator !== 'undefined' &&
-    (/iphone|ipad|ipod/i.test(navigator.userAgent) ||
-      (navigator.userAgent.toLowerCase().includes('mac') && 'ontouchend' in document));
-
   const upiQrUrl = getUpiPaymentUrl(
     subtotal,
     storeConfig.upiId,
     storeConfig.storeName,
     `${storeConfig.storeName} Order`,
     { includeAmount: lockQrAmount, scheme: 'upi' },
-  );
-  const gpayUrl = getUpiPaymentUrl(
-    subtotal,
-    storeConfig.upiId,
-    storeConfig.storeName,
-    `${storeConfig.storeName} Order`,
-    { includeAmount: lockQrAmount, scheme: 'gpay' },
-  );
-  const phonepeUrl = getUpiPaymentUrl(
-    subtotal,
-    storeConfig.upiId,
-    storeConfig.storeName,
-    `${storeConfig.storeName} Order`,
-    { includeAmount: lockQrAmount, scheme: 'phonepe' },
-  );
-  const paytmUrl = getUpiPaymentUrl(
-    subtotal,
-    storeConfig.upiId,
-    storeConfig.storeName,
-    `${storeConfig.storeName} Order`,
-    { includeAmount: lockQrAmount, scheme: 'paytm' },
   );
 
   const validateForm = (): boolean => {
@@ -453,26 +427,31 @@ export function CartDrawer({
                         >
                           <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 space-y-3 dark:border-emerald-800/70 dark:bg-emerald-950/35">
                             <div className="flex flex-col items-center gap-3 sm:flex-row">
-                              <div className="shrink-0 rounded-2xl border border-slate-200 bg-white p-2 shadow-xs">
+                              <div className="shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-[#0D0D12] p-1.5 shadow-sm">
                                 {storeConfig.upiQrImage ? (
                                   <img
                                     src={storeConfig.upiQrImage}
-                                    alt={`UPI QR for ${storeConfig.upiId}`}
-                                    className="h-[164px] w-[164px] object-contain"
+                                    alt={`Official PhonePe QR for ${storeConfig.ceo.name}`}
+                                    className="h-52 w-36 rounded-xl object-contain"
                                   />
                                 ) : (
-                                  <QRCodeSVG
-                                    value={upiQrUrl}
-                                    size={164}
-                                    includeMargin
-                                    level="M"
-                                  />
+                                  <div className="rounded-xl bg-white p-1.5">
+                                    <QRCodeSVG
+                                      value={upiQrUrl}
+                                      size={160}
+                                      includeMargin
+                                      level="M"
+                                    />
+                                  </div>
                                 )}
                               </div>
                               <div className="flex-1 space-y-2 text-center sm:text-left">
                                 <p className="text-xs font-extrabold text-slate-900 dark:text-white">
                                   Pay {storeConfig.currencySymbol}
-                                  {subtotal.toLocaleString('en-IN')} via UPI
+                                  {subtotal.toLocaleString('en-IN')} to {storeConfig.ceo.name}
+                                </p>
+                                <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+                                  Scan this official PhonePe QR with any UPI app, or copy the mobile number / UPI ID below to pay directly inside PhonePe, GPay, or Paytm.
                                 </p>
                                 <div className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
                                   <code className="rounded-md bg-white px-2 py-1 text-[11px] font-bold text-slate-800 dark:bg-slate-900 dark:text-emerald-300">
@@ -514,49 +493,32 @@ export function CartDrawer({
                                   </button>
                                 </div>
 
-                                {isIosDevice ? (
-                                  <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1 sm:justify-start">
+                                <div className="flex flex-wrap items-center justify-center gap-2 pt-1 sm:justify-start">
+                                  {storeConfig.upiQrImage && (
                                     <a
-                                      href={gpayUrl}
-                                      className="inline-flex items-center gap-1 rounded-xl bg-slate-900 px-3 py-1.5 text-[11px] font-bold text-white shadow-xs hover:bg-slate-800"
+                                      href={storeConfig.upiQrImage}
+                                      download="LuckyBasket-PhonePe-QR.jpg"
+                                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#1B6B3A] px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#14522C]"
                                     >
-                                      GPay
+                                      <Download className="h-3.5 w-3.5" />
+                                      Save QR Image
                                     </a>
-                                    <a
-                                      href={phonepeUrl}
-                                      className="inline-flex items-center gap-1 rounded-xl bg-indigo-700 px-3 py-1.5 text-[11px] font-bold text-white shadow-xs hover:bg-indigo-800"
-                                    >
-                                      PhonePe
-                                    </a>
-                                    <a
-                                      href={paytmUrl}
-                                      className="inline-flex items-center gap-1 rounded-xl bg-sky-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-xs hover:bg-sky-700"
-                                    >
-                                      Paytm
-                                    </a>
-                                  </div>
-                                ) : (
-                                  <a
-                                    href={upiQrUrl}
-                                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#1B6B3A] px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#14522C]"
-                                  >
-                                    <Smartphone className="h-3.5 w-3.5" />
-                                    Open UPI App (GPay / PhonePe)
-                                  </a>
-                                )}
-
-                                <label className="flex items-start justify-center gap-1.5 pt-1 text-left text-[11px] text-slate-600 sm:justify-start dark:text-slate-300">
-                                  <input
-                                    type="checkbox"
-                                    checked={lockQrAmount}
-                                    onChange={(e) => setLockQrAmount(e.target.checked)}
-                                    className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 accent-[#1B6B3A]"
-                                  />
-                                  <span>
-                                    Pre-fill {storeConfig.currencySymbol}
-                                    {subtotal.toLocaleString('en-IN')} in QR (uncheck if GPay/PhonePe blocks personal VPA amount)
-                                  </span>
-                                </label>
+                                  )}
+                                  {!storeConfig.upiQrImage && (
+                                    <label className="flex items-start justify-center gap-1.5 text-left text-[11px] text-slate-600 sm:justify-start dark:text-slate-300">
+                                      <input
+                                        type="checkbox"
+                                        checked={lockQrAmount}
+                                        onChange={(e) => setLockQrAmount(e.target.checked)}
+                                        className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 accent-[#1B6B3A]"
+                                      />
+                                      <span>
+                                        Pre-fill {storeConfig.currencySymbol}
+                                        {subtotal.toLocaleString('en-IN')} in QR
+                                      </span>
+                                    </label>
+                                  )}
+                                </div>
                               </div>
                             </div>
 

@@ -12,6 +12,7 @@ export const STORE_CONFIG: StoreConfig = {
   whatsappNumber: '919686134760',
   displayPhone: '+91 96861 34760',
   upiId: '9686134760-2@ybl',
+  upiQrImage: './images/phonepe-qr.jpg',
   adminPin: '1111',
   currencySymbol: '₹',
   locationLabel: 'Local Farm & Mandi Dispatch',
