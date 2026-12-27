@@ -90,6 +90,7 @@ export interface StoreConfig {
   whatsappNumber: string; // Digits only with country code, e.g. 919686134760
   displayPhone: string;
   upiId: string;
+  upiQrImage?: string;
   adminPin: string;
   currencySymbol: string;
   locationLabel: string;
